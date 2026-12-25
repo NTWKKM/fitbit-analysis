@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>รายงานวิเคราะห์สุขภาพ Fitbit Air</title>
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  :root {
+    --font-sans: -apple-system, BlinkMacSystemFont, "Noto Sans Thai", "Sarabun", "Inter", system-ui, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+  html { scroll-behavior: smooth; font-family: var(--font-sans); }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+
+  /* Focus accessibility */
+  a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  /* Glossary tooltip (hover + keyboard focus) */
+  .term {
+    border-bottom: 1px dotted var(--muted-foreground);
+    cursor: help;
+    position: relative;
+    display: inline-block;
+  }
+  .term::after {
+    content: attr(data-tip);
+    display: none;
+    position: absolute;
+    left: 0;
+    top: calc(100% + 6px);
+    z-index: 60;
+    width: max-content;
+    max-width: 260px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+    font-weight: 400;
+    white-space: normal;
+    text-align: left;
+    color: var(--foreground);
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.22);
+    pointer-events: none;
+  }
+  .term:hover::after, .term:focus::after { display: block; }
+
+  /* Sticky nav active pill & mode switcher */
+  .nav-pill, .mode-btn {
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  }
+  .nav-pill[aria-current="true"] {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+  }
+  .mode-btn[aria-pressed="true"] {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.16);
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary { list-style: none; }
+  .chev { transition: transform 180ms ease; }
+  details[open] > summary .chev { transform: rotate(90deg); }
+  .balance-heading { text-wrap: balance; }
+
+  /* Sortable table headers */
+  th button.sort-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    text-align: inherit;
+    justify-content: inherit;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    padding: 2px 0;
+  }
+  th.text-right button.sort-btn { justify-content: flex-end; }
+  .sort-ind { opacity: 0.45; font-size: 11px; }
+  th[aria-sort="ascending"] .sort-ind, th[aria-sort="descending"] .sort-ind { opacity: 1; color: var(--primary); }
+
+  /* SVG Chart Tooltip */
+  .chart-wrap { position: relative; }
+  .chart-tip {
+    position: absolute;
+    z-index: 40;
+    pointer-events: none;
+    background: var(--card);
+    color: var(--foreground);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+    min-width: 140px;
+    max-width: 240px;
+  }
+  .chart-crosshair { transition: opacity 120ms ease; }
+  .hover-col { cursor: crosshair; }
+
+  /* Section scroll margin for sticky header */
+  section[id^="sec-"] { scroll-margin-top: 128px; }
+
+  /* Subtle scrollbar for horizontal strips */
+  .no-scrollbar::-webkit-scrollbar { height: 4px; }
+  .no-scrollbar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+</style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen m-0 p-0">
+<script id="data" type="application/json">__DATA__</script>
+
+<!-- Skip link for keyboard navigation -->
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded-md focus:bg-[var(--primary)] focus:text-[var(--primary-foreground)] text-xs font-medium">
+  ข้ามไปยังเนื้อหาหลัก
+</a>
+
+<!-- Sticky Top Header & Jump Nav -->
+<header class="sticky top-0 z-40 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <!-- Title + Meta row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 py-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-[var(--primary)]/12 border border-[var(--primary)]/25 flex items-center justify-center shrink-0 text-[var(--primary)]" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-semibold leading-tight truncate">รายงานวิเคราะห์สุขภาพ Fitbit Air</h1>
+          <p id="header-meta" class="text-xs text-[var(--muted-foreground)] truncate mono"></p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="coverage-pills" class="hidden xl:flex flex-wrap gap-1.5 text-xs"></div>
+        <!-- View Mode Switcher: Easy Summary (default) vs Deep Dive -->
+        <div role="group" aria-label="โหมดความละเอียดของรายงาน" class="inline-flex items-center p-1 rounded-xl border border-[var(--border)] bg-[var(--card)] gap-1">
+          <button type="button" data-mode="easy" aria-pressed="true"
+            class="mode-btn inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>สรุปเข้าใจง่าย</span>
+          </button>
+          <button type="button" data-mode="deep" aria-pressed="false"
+            class="mode-btn inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>ข้อมูลเชิงลึก</span>
+          </button>
+        </div>
+        <button id="toggle-filters-btn" type="button" aria-expanded="false" aria-controls="filter-bar"
+          class="hidden inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium hover:border-[var(--primary)] cursor-pointer transition-colors">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          <span>ตัวกรอง</span>
+          <span id="filter-badge" class="hidden px-1.5 py-0.5 rounded-full text-[11px] bg-[var(--primary)] text-[var(--primary-foreground)] mono"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section Jump Navigation (Deep Dive mode only) -->
+    <nav id="deep-jump-nav" aria-label="หมวดหมู่รายงานเชิงลึก" class="hidden flex items-center gap-1.5 pb-2.5 overflow-x-auto no-scrollbar">
+      <a href="#sec-overview" data-sec="sec-overview" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">ภาพรวม</a>
+      <a href="#sec-recovery" data-sec="sec-recovery" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">ความพร้อม &amp; การฟื้นตัว</a>
+      <a href="#sec-sleep" data-sec="sec-sleep" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">การนอนเชิงลึก</a>
+      <a href="#sec-load" data-sec="sec-load" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">โหลดฝึก &amp; ความสัมพันธ์</a>
+      <a href="#sec-longitudinal" data-sec="sec-longitudinal" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">ระยะยาว &amp; คุณภาพข้อมูล</a>
+      <a href="#sec-glossary" data-sec="sec-glossary" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">คำศัพท์ &amp; เกณฑ์</a>
+    </nav>
+  </div>
+
+  <!-- Collapsible Persistent Filter Bar -->
+  <div id="filter-bar" class="hidden border-t border-[var(--border)] bg-[var(--card)]/75">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-wrap items-end gap-3 text-xs">
+        <label class="flex flex-col gap-1">
+          <span class="text-[var(--muted-foreground)]">ช่วงเวลา</span>
+          <select id="f-range" class="min-h-[36px] px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">
+            <option value="7">7 วันล่าสุด</option>
+            <option value="14">14 วันล่าสุด</option>
+            <option value="30">30 วันล่าสุด</option>
+            <option value="60">60 วันล่าสุด</option>
+            <option value="90">90 วันล่าสุด (ทั้งหมด)</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-[var(--muted-foreground)]">การสวมใส่</span>
+          <select id="f-wear" class="min-h-[36px] px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">
+            <option value="all">ทุกคืน</option>
+            <option value="full">นอนครบเท่านั้น (full)</option>
+            <option value="incomplete">ขาด / บางส่วน</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-[var(--muted-foreground)]">ประเภทวัน</span>
+          <select id="f-dow" class="min-h-[36px] px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">
+            <option value="all">ทุกวัน</option>
+            <option value="weekday">วันทำงาน (จ.–ศ.)</option>
+            <option value="weekend">วันหยุด (ส.–อา.)</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-[var(--muted-foreground)]">เวลาเข้านอน</span>
+          <select id="f-bed" class="min-h-[36px] px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">
+            <option value="all">ทุกเวลา</option>
+            <option value="early">ก่อน 23:30</option>
+            <option value="late">หลัง 23:30</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-[var(--muted-foreground)]">โหลดฝึก</span>
+          <select id="f-load" class="min-h-[36px] px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">
+            <option value="all">ทุกระดับ</option>
+            <option value="hard">วันหนัก (AZM ≥ 100)</option>
+            <option value="active">วัน Active (AZM ≥ 20)</option>
+            <option value="rest">วันพัก (สวมนาฬิกา)</option>
+          </select>
+        </label>
+        <label class="inline-flex items-center gap-2 min-h-[36px] px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer select-none">
+          <input id="f-ma" type="checkbox" class="accent-[var(--primary)] w-4 h-4 cursor-pointer" />
+          <span>เส้นค่าเฉลี่ย 7 วัน</span>
+        </label>
+        <div class="flex items-center gap-2 ml-auto">
+          <span id="filter-count" class="text-[var(--muted-foreground)] mono"></span>
+          <button id="f-reset" type="button" class="min-h-[36px] px-3 py-1.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer transition-colors">
+            รีเซ็ตตัวกรอง
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+  <!-- Failed types disclosure if any -->
+  <div id="failed-banner"></div>
+
+  <!-- EASY MODE VIEW (Default: Plain-Thai 1-page summary) -->
+  <section id="sec-easy" class="space-y-6" aria-labelledby="h-easy">
+    <div id="easy-hero"></div>
+
+    <div id="easy-actions-wrap" class="space-y-3">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="h-easy" class="text-lg font-bold">วันนี้ควรดูแลตัวเองอย่างไร</h2>
+        <span class="text-xs text-[var(--muted-foreground)]">คำแนะนำปรับตามสภาพร่างกายและการนอนล่าสุดของคุณ</span>
+      </div>
+      <div id="easy-actions" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </div>
+
+    <div class="space-y-3">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="text-lg font-bold">สรุปสุขภาพ 3 ด้านหลัก (7 วันล่าสุด)</h2>
+        <span id="easy-date-note" class="text-xs text-[var(--muted-foreground)]"></span>
+      </div>
+      <div id="easy-pillars" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+      <div id="easy-recs" class="lg:col-span-3"></div>
+      <div id="easy-goals" class="lg:col-span-2"></div>
+    </div>
+
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="text-sm font-semibold">ต้องการดูกราฟแนวโน้มรายวัน โครงสร้างการนอน และค่าเทคนิคทั้งหมด?</div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">โหมดข้อมูลเชิงลึกมีกราฟ 90 วัน, ตัวกรองวันทำงาน/วันหยุด, ความแปรปรวนหัวใจ (HRV), สมดุลโหลดฝึก (ACWR) และตารางรายเดือนครบถ้วน</p>
+      </div>
+      <button type="button" data-switch-mode="deep"
+        class="shrink-0 inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-95 cursor-pointer transition-opacity">
+        <span>เปิดโหมดข้อมูลเชิงลึก</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- DEEP DIVE VIEW (Full 5-section analytical dashboard) -->
+  <div id="deep-view" class="hidden space-y-10">
+  <!-- SECTION 0: EXECUTIVE OVERVIEW -->
+  <section id="sec-overview" class="space-y-5" aria-labelledby="h-overview">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Executive Summary</p>
+        <h2 id="h-overview" class="text-xl font-bold mt-0.5">ภาพรวมสุขภาพและความพร้อมวันนี้</h2>
+      </div>
+      <div id="partial-today-note" class="text-xs text-[var(--muted-foreground)]"></div>
+    </div>
+
+    <div id="wear-alert"></div>
+    <div id="today-plan"></div>
+    <div id="hero-status" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+    <div id="kpi-strip" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+
+    <!-- Agent Insights + Goals -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div id="agent-insights" class="lg:col-span-2"></div>
+      <div id="goals-panel"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: READINESS & RECOVERY -->
+  <section id="sec-recovery" class="space-y-5 pt-2 border-t border-[var(--border)]" aria-labelledby="h-recovery">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">บทที่ 1 · Recovery &amp; Autonomic Balance</p>
+      <h2 id="h-recovery" class="text-xl font-bold mt-0.5">ความพร้อมและการฟื้นตัวของระบบประสาทอัตโนมัติ</h2>
+      <p class="text-sm text-[var(--muted-foreground)] mt-1">เปรียบเทียบ HRV (RMSSD) และชีพจรขณะพัก (RHR) เทียบ baseline ส่วนตัว 30 วัน พร้อม SpO₂ และอุณหภูมิผิวขณะหลับ</p>
+    </div>
+
+    <div id="readiness-detail" class="grid grid-cols-1 lg:grid-cols-5 gap-4"></div>
+    <div id="readiness-strip-card"></div>
+
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-semibold">แนวโน้ม HRV เทียบกับ RHR รายวัน</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">HRV สูงขึ้น (เส้นทึบ) และ RHR ต่ำลง (เส้นประ) สะท้อนการฟื้นตัวที่ดี · อัปเดตตามตัวกรอง</p>
+        </div>
+        <div id="recovery-chart-summary" class="text-xs text-[var(--muted-foreground)] mono"></div>
+      </div>
+      <div id="chart-recovery" class="chart-wrap w-full overflow-x-auto"></div>
+      <details class="group pt-2 border-t border-[var(--border)]">
+        <summary class="inline-flex items-center gap-1.5 min-h-[36px] text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer select-none py-1">
+          <svg class="chev shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          <span>ดูตารางข้อมูลการฟื้นตัวรายวัน (คลิกหัวคอลัมน์เพื่อเรียงลำดับ)</span>
+        </summary>
+        <div class="overflow-x-auto mt-2">
+          <table id="tbl-recovery" class="w-full text-xs border-collapse"></table>
+        </div>
+      </details>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div id="card-spo2"></div>
+      <div id="card-temp"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: SLEEP ARCHITECTURE & DEBT -->
+  <section id="sec-sleep" class="space-y-5 pt-2 border-t border-[var(--border)]" aria-labelledby="h-sleep">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">บทที่ 2 · Sleep Architecture &amp; Rhythm</p>
+      <h2 id="h-sleep" class="text-xl font-bold mt-0.5">โครงสร้างการนอน หนี้การนอน และ Social Jetlag</h2>
+      <p class="text-sm text-[var(--muted-foreground)] mt-1">สัดส่วน Deep + REM, หนี้การนอนสะสม 7 คืน (เป้า 7 ชม.) และความต่างเวลานอนวันทำงานเทียบวันหยุด</p>
+    </div>
+
+    <div id="sleep-cards" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+    <div id="sleep-quality-bar"></div>
+
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-semibold">ระยะการนอนรายคืน (Sleep Stages)</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">แท่งซ้อน Deep · REM · Light · Awake เทียบเส้นเป้าหมาย 7 ชม. (420 นาที)</p>
+        </div>
+        <div id="sleep-chart-summary" class="text-xs text-[var(--muted-foreground)] mono"></div>
+      </div>
+      <div id="chart-sleep-stages" class="chart-wrap w-full overflow-x-auto"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t border-[var(--border)]">
+        <div id="chart-deeprem-wrap"></div>
+        <div id="chart-debt-wrap"></div>
+      </div>
+      <details class="group pt-2 border-t border-[var(--border)]">
+        <summary class="inline-flex items-center gap-1.5 min-h-[36px] text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer select-none py-1">
+          <svg class="chev shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          <span>ดูตารางข้อมูลการนอนรายคืน (คลิกหัวคอลัมน์เพื่อเรียงลำดับ)</span>
+        </summary>
+        <div class="overflow-x-auto mt-2">
+          <table id="tbl-sleep" class="w-full text-xs border-collapse"></table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- SECTION 3: TRAINING LOAD, ACTIVITY & LAG CORRELATIONS -->
+  <section id="sec-load" class="space-y-5 pt-2 border-t border-[var(--border)]" aria-labelledby="h-load">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">บทที่ 3 · Training Load &amp; Personal Lag Effects</p>
+      <h2 id="h-load" class="text-xl font-bold mt-0.5">โหลดฝึก ACWR กิจกรรม และความสัมพันธ์แบบหน่วงเวลา</h2>
+      <p class="text-sm text-[var(--muted-foreground)] mt-1">ติดตามสมดุลโหลดฝึก 7:28 วัน, ความสม่ำเสมอรายสัปดาห์ และผลของเวลานอน/วันฝึกหนักต่อ HRV คืนถัดไป</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div id="card-acwr-chart"></div>
+      <div id="card-azm-steps-chart"></div>
+    </div>
+
+    <details class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5">
+      <summary class="inline-flex items-center gap-1.5 min-h-[36px] text-sm font-semibold cursor-pointer select-none">
+        <svg class="chev shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        <span>ดูตารางโหลดฝึกและกิจกรรมรายวัน (คลิกหัวคอลัมน์เพื่อเรียงลำดับ)</span>
+      </summary>
+      <div class="overflow-x-auto mt-3">
+        <table id="tbl-load" class="w-full text-xs border-collapse"></table>
+      </div>
+    </details>
+
+    <div id="weekly-consistency-card"></div>
+    <div id="exercise-intel-card"></div>
+
+    <!-- Lag Correlations -->
+    <div id="lag-section" class="space-y-4"></div>
+
+    <!-- Exercises & IRN -->
+    <div id="exercises-section"></div>
+  </section>
+
+  <!-- SECTION 4: LONGITUDINAL TRENDS & DATA QUALITY -->
+  <section id="sec-longitudinal" class="space-y-5 pt-2 border-t border-[var(--border)]" aria-labelledby="h-longitudinal">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">บทที่ 4 · Multi-Horizon &amp; Data Integrity</p>
+      <h2 id="h-longitudinal" class="text-xl font-bold mt-0.5">แนวโน้มระยะยาวหลายเดือนและคุณภาพการสวมใส่</h2>
+      <p class="text-sm text-[var(--muted-foreground)] mt-1">เปรียบเทียบระยะสั้น กลาง ยาว (7 วัน – ทั้งหมด), แนวโน้มรายเดือน และระบบ Wear Guard แยกวันพักออกจากคืนที่ไม่ได้ใส่นาฬิกา</p>
+    </div>
+
+    <div id="horizons-table-card"></div>
+
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-semibold">แนวโน้มรายเดือนระยะยาว</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">เลือกดูตัวชี้วัดรายเดือนจากข้อมูลทั้งหมดในฐานข้อมูล</p>
+        </div>
+        <div id="monthly-metric-btns" class="flex flex-wrap gap-1.5 text-xs"></div>
+      </div>
+      <div id="chart-monthly" class="chart-wrap w-full overflow-x-auto"></div>
+      <details class="group pt-2 border-t border-[var(--border)]">
+        <summary class="inline-flex items-center gap-1.5 min-h-[36px] text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer select-none py-1">
+          <svg class="chev shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          <span>ดูตารางสรุปรายเดือน (คลิกหัวคอลัมน์เพื่อเรียงลำดับ)</span>
+        </summary>
+        <div class="overflow-x-auto mt-2">
+          <table id="tbl-longitudinal" class="w-full text-xs border-collapse"></table>
+        </div>
+      </details>
+    </div>
+
+    <div id="wear-quality-card"></div>
+
+    <!-- Collapsible All Metrics Explorer -->
+    <details id="all-metrics-details" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5">
+      <summary class="text-sm font-semibold cursor-pointer select-none flex items-center justify-between">
+        <span>สำรวจตัวชี้วัดทั้งหมด (All Metrics &amp; Anomalies)</span>
+        <span id="all-metrics-count" class="text-xs font-normal text-[var(--muted-foreground)] mono"></span>
+      </summary>
+      <div id="all-metrics-body" class="mt-4 overflow-x-auto"></div>
+    </details>
+  </section>
+
+  <!-- SECTION 5: GLOSSARY & REFERENCE THRESHOLDS -->
+  <section id="sec-glossary" class="space-y-4 pt-2 border-t border-[var(--border)]" aria-labelledby="h-glossary">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">ภาคผนวก · Reference</p>
+      <h2 id="h-glossary" class="text-xl font-bold mt-0.5">คำศัพท์และเกณฑ์อ้างอิง</h2>
+    </div>
+    <div id="glossary-table" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 overflow-x-auto"></div>
+  </section>
+  </div>
+
+  <footer class="text-xs text-[var(--muted-foreground)] leading-relaxed pt-4 pb-8 border-t border-[var(--border)] flex items-start gap-2">
+    <svg class="shrink-0 mt-0.5" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    <span>หมายเหตุ: รายงานนี้จัดทำขึ้นเพื่อการติดตามดูแลสุขภาพทั่วไป (Wellness) จากข้อมูล Fitbit Air ผ่าน Google Health API v4 เท่านั้น ไม่ใช่การวินิจฉัยหรือคำแนะนำทางการแพทย์ หากพบอาการผิดปกติหรือค่าที่เบี่ยงเบนต่อเนื่องควรปรึกษาแพทย์</span>
+  </footer>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------------- Data Boot ----------------
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const META = D.meta || {};
+  const A = D.analysis || { highlights: {}, stats: {}, goals: {}, coverage: {} };
+  const H = A.highlights || {};
+  const S = A.stats || {};
+  const HZ = D.horizons || {};
+  const P = D.personal || null;
+  const INS = D.insights || { summary: '', items: [], recommendations: [] };
+  const RAW_DAYS = D.days || [];
+  const MONTHLY = HZ.monthly || [];
+
+  // Map personal daily records by date
+  const pByDate = new Map();
+  if (P && Array.isArray(P.daily)) {
+    for (const r of P.daily) pByDate.set(r.date, r);
+  }
+
+  // Enrich daily rows
+  const metricNum = (m, k) => (m && typeof m[k] === 'number' && Number.isFinite(m[k])) ? m[k] : null;
+  const ALL_DAYS = RAW_DAYS.map(d => {
+    const m = d.metrics || {};
+    const p = pByDate.get(d.date) || {};
+    const dt = new Date(d.date + 'T00:00:00');
+    const dow = Number.isNaN(dt.getTime()) ? 0 : dt.getDay();
+    const sleepMin = metricNum(m, H.sleep || 'sleep.minutesAsleep');
+    const deep = metricNum(m, H.sleep_deep || 'sleep.stage.deep');
+    const rem = metricNum(m, H.sleep_rem || 'sleep.stage.rem');
+    const light = metricNum(m, H.sleep_light || 'sleep.stage.light');
+    const awake = metricNum(m, H.sleep_awake || 'sleep.stage.awake');
+    const effRaw = metricNum(m, H.sleep_eff || 'sleep.efficiency');
+    const eff = effRaw != null ? (effRaw <= 1.5 ? effRaw * 100 : effRaw) : null;
+    const bedtime = metricNum(m, H.bedtime || 'sleep.bedtimeMin');
+    const deepRemPct = p.deepRemPct != null ? p.deepRemPct : (sleepMin && deep != null && rem != null ? ((deep + rem) / sleepMin) * 100 : null);
+    const wear = p.wear || (sleepMin == null ? 'no_sleep' : (sleepMin < 240 ? 'partial_sleep' : 'full'));
+    const azm = p.azm != null ? p.azm : metricNum(m, H.azm || 'active-zone-minutes.totalAzm');
+    const load = p.load || (azm == null ? 'missing' : (azm >= 100 ? 'hard' : (azm >= 20 ? 'active' : 'rest')));
+    return {
+      date: d.date,
+      dow,
+      isWeekend: dow === 0 || dow === 6,
+      metrics: m,
+      exercises: d.exercises || [],
+      events: d.events || [],
+      steps: metricNum(m, H.steps || 'steps.countSum'),
+      calories: metricNum(m, H.calories || 'total-calories.kcalSum'),
+      azm,
+      rhr: metricNum(m, H.rhr || 'daily-resting-heart-rate.beatsPerMinute'),
+      hrv: metricNum(m, H.hrv || 'daily-heart-rate-variability.averageHeartRateVariabilityMilliseconds'),
+      spo2: metricNum(m, H.spo2 || 'daily-oxygen-saturation.averagePercentage'),
+      tempDelta: metricNum(m, H.temp_delta || 'daily-sleep-temperature-derivations.deltaFromBaselineCelsius'),
+      sleepMin,
+      deep, rem, light, awake,
+      eff,
+      bedtime,
+      deepRemPct,
+      wear,
+      load,
+      readiness: p.readiness ?? null,
+      readinessLevel: p.readinessLevel ?? null,
+      acwr: p.acwr ?? null,
+      sleepDebtMin: p.sleepDebtMin ?? null,
+    };
+  });
+
+  // ---------------- Formatters & Helpers ----------------
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const TH_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  const shortDate = iso => {
+    if (!iso || iso.length < 10) return iso || '–';
+    return `${parseInt(iso.slice(8, 10), 10)} ${TH_MONTHS[parseInt(iso.slice(5, 7), 10) - 1] || ''}`;
+  };
+  const fmtMonth = ym => {
+    if (!ym || ym.length < 7) return ym || '–';
+    const y = parseInt(ym.slice(0, 4), 10) + 543;
+    return `${TH_MONTHS[parseInt(ym.slice(5, 7), 10) - 1] || ''} ${String(y).slice(-2)}`;
+  };
+  const hm = min => {
+    if (min == null || !Number.isFinite(min)) return '–';
+    const m = Math.round(min);
+    const sign = m < 0 ? '-' : '';
+    const abs = Math.abs(m);
+    return `${sign}${Math.floor(abs / 60)}ชม ${abs % 60}น`;
+  };
+  const clockFrom18 = v => {
+    if (v == null || !Number.isFinite(v)) return '–';
+    const m = ((Math.round(v) + 18 * 60) % 1440 + 1440) % 1440;
+    return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  };
+  const isEarlyBed = v => v != null && v < 330; // 18:00 + 330m = 23:30
+  const fmtInt = v => (v == null || !Number.isFinite(v)) ? '–' : Math.round(v).toLocaleString('th-TH');
+  const fmtDec = (v, d = 1) => (v == null || !Number.isFinite(v)) ? '–' : Number(v).toFixed(d);
+  const fmtSigned = (v, d = 1) => (v == null || !Number.isFinite(v)) ? '–' : `${v > 0 ? '+' : ''}${Number(v).toFixed(d)}`;
+
+  const COL = {
+    good: 'var(--success)',
+    warn: 'var(--warning)',
+    bad: 'var(--error)',
+    info: 'var(--primary)',
+    muted: 'var(--muted-foreground)',
+  };
+  const C = i => `var(--chart-${(i % 6) + 1})`;
+  const LVL = { ready: ['good', 'พร้อมฝึกหนัก'], moderate: ['warn', 'ปานกลาง'], recover: ['bad', 'ควรพักฟื้น'] };
+  const ZONE_COL = { under: 'info', optimal: 'good', caution: 'warn', danger: 'bad' };
+  const WEAR_UI = {
+    full: ['นอนครบ', 'good'],
+    partial_sleep: ['นอนสั้น (<4 ชม.)', 'warn'],
+    no_sleep: ['ไม่มีบันทึกการนอน', 'bad'],
+    no_data: ['ไม่มีข้อมูลทั้งวัน', 'muted'],
+  };
+
+  // ---------------- Glossary & Reference Bands ----------------
+  const GLOSS = {
+    readiness: ['ความพร้อม (Readiness)', '0–100 (≥60 พร้อม, 40–59 ปานกลาง, <40 พักฟื้น)', 'คำนวณจาก z-score ของ HRV (35%), RHR (30%), เวลานอน (20%), อุณหภูมิผิว (15%) เทียบ baseline ส่วนตัว 30 วัน'],
+    acwr: ['ACWR (7:28 วัน)', '0.8–1.3 สมดุล · 1.3–1.5 ระวัง · >1.5 พุ่งเร็ว', 'อัตราส่วน AZM เฉลี่ย 7 วัน หารด้วยเฉลี่ย 28 วัน ใช้วัดการเพิ่มโหลดฝึกเฉียบพลันเทียบความคุ้นชิน'],
+    hrv: ['HRV (RMSSD)', 'เทียบ baseline ±1 SD ของตัวเอง', 'ความแปรปรวนของจังหวะหัวใจขณะหลับ (ms) ค่าสูงกว่าปกติของตัวเองสะท้อนการฟื้นตัวของระบบประสาทอัตโนมัติที่ดี'],
+    rhr: ['RHR (ชีพจรขณะพัก)', '60–100 bpm (ต่ำลง/คงที่ = ฟื้นตัวดี)', 'อัตราการเต้นหัวใจขณะพัก หากสูงขึ้น 3–5 bpm ต่อเนื่องอาจสะท้อนความล้า ความเครียด หรือเริ่มป่วย'],
+    azm: ['AZM (Active Zone Minutes)', '≥150 นาที/สัปดาห์ (เกณฑ์ WHO)', 'นาทีที่หัวใจอยู่ในโซน Fat Burn, Cardio หรือ Peak (โซน Cardio/Peak นับ 2 เท่า)'],
+    spo2: ['SpO₂ ขณะหลับ', '≥95% ปกติ · 90–94% เฝ้าระวัง', 'ความอิ่มตัวของออกซิเจนในเลือดระหว่างหลับ (ไม่ใช่เครื่องมือวินิจฉัยทางการแพทย์)'],
+    sleep: ['เวลานอนหลับจริง', '≥7 ชม./คืน (420 นาที)', 'เวลานอนหลับสุทธิไม่รวมช่วงตื่นระหว่างคืน'],
+    deeprem: ['สัดส่วน Deep + REM', 'อ้างอิง ~40–45% ของเวลานอน', 'ช่วงหลับลึก (ซ่อมแซมร่างกาย) และ REM (ฟื้นฟูสมอง/ความจำ)'],
+    debt: ['หนี้การนอนสะสม (7 คืน)', '<2 ชม. น้อย · 2–5 ชม. ปานกลาง · >5 ชม. มาก', 'ผลรวมของ (7 ชม. − เวลานอนจริง) เฉพาะคืนที่มีบันทึกสมบูรณ์ ไม่นับคืนที่ไม่ได้ใส่นาฬิกา'],
+    jetlag: ['Social Jetlag', '<30 นาที ต่ำ · 30–59 เล็กน้อย · ≥60 สูง', 'ความต่างของจุดกึ่งกลางการนอนระหว่างวันหยุด (ศ./ส.) กับวันทำงาน'],
+    temp_delta: ['อุณหภูมิผิวขณะหลับ (Δ°C)', 'ใกล้ 0°C (±0.5°C)', 'ส่วนต่างจาก baseline ส่วนตัว การพุ่งสูงต่อเนื่องอาจเกี่ยวกับการเจ็บป่วยหรือการฟื้นตัวไม่สมบูรณ์'],
+    wear: ['Wear Guard', 'แยก "วันพัก" ออกจาก "ไม่ได้สวม"', 'คืนที่ไม่มีบันทึกหรือนอน <4 ชม. จะไม่ถูกนำไปเฉลี่ยเป็น 0 เพื่อไม่ให้บิดเบือนค่า baseline และหนี้การนอน'],
+  };
+  const term = (id, label) => GLOSS[id]
+    ? `<span class="term" tabindex="0" data-tip="${esc(GLOSS[id][2])}">${esc(label)}</span>`
+    : esc(label);
+
+  const BANDS = {
+    readiness: [0, 100, [[0, 40, 'bad', 'ควรพักฟื้น'], [40, 60, 'warn', 'ปานกลาง'], [60, 100.01, 'good', 'พร้อมฝึกหนัก']]],
+    acwr: [0, 2, [[0, 0.8, 'info', 'โหลดต่ำ'], [0.8, 1.3, 'good', 'สมดุล'], [1.3, 1.5, 'warn', 'ระวัง'], [1.5, 2.01, 'bad', 'พุ่งเร็วเกินไป']]],
+    debt: [0, 600, [[0, 120, 'good', 'น้อย'], [120, 300, 'warn', 'ปานกลาง'], [300, 600.01, 'bad', 'สะสมมาก']]],
+    deepRem: [0, 70, [[0, 30, 'bad', 'ต่ำกว่าเกณฑ์'], [30, 40, 'warn', 'ค่อนข้างต่ำ'], [40, 55, 'good', 'เหมาะสม'], [55, 70.01, 'info', 'สูง']]],
+    steps: [0, 12000, [[0, 4000, 'bad', 'น้อย'], [4000, 8000, 'warn', 'ต่ำกว่าเป้า'], [8000, 12000.01, 'good', 'ถึงเป้า']]],
+    sleep: [240, 540, [[240, 360, 'bad', '<6 ชม.'], [360, 420, 'warn', '6–7 ชม.'], [420, 540.01, 'good', '≥7 ชม.']]],
+    rhr: [40, 100, [[40, 60, 'info', 'ต่ำ/ฟิตมาก'], [60, 80, 'good', 'ปกติ'], [80, 100.01, 'warn', 'สูง']]],
+    spo2: [85, 100, [[85, 90, 'bad', 'ต่ำ'], [90, 95, 'warn', 'เฝ้าระวัง'], [95, 100.01, 'good', 'ปกติ']]],
+    azmWeek: [0, 300, [[0, 60, 'bad', 'น้อย'], [60, 150, 'warn', 'ต่ำกว่า WHO'], [150, 300.01, 'good', 'ถึงเป้า WHO']]],
+    temp: [-1.5, 1.5, [[-1.5, -0.5, 'info', 'ต่ำกว่าปกติ'], [-0.5, 0.5, 'good', 'ปกติ'], [0.5, 1.51, 'warn', 'สูงกว่าปกติ']]],
+  };
+
+  function rangeBar(value, spec) {
+    if (value == null || !Number.isFinite(value) || !spec) return '';
+    const [lo, hi, bands] = spec;
+    const pct = v => Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100));
+    const segs = bands.map(([a, b, c, l]) =>
+      `<div title="${esc(l)}" style="width:${(pct(b) - pct(a)).toFixed(2)}%;background:${COL[c]};opacity:0.55"></div>`
+    ).join('');
+    const cur = bands.find(([a, b]) => value >= a && value < b) || (value < lo ? bands[0] : bands[bands.length - 1]);
+    return `<div class="mt-2">
+      <div class="relative h-2.5">
+        <div class="flex h-1.5 mt-0.5 rounded-full overflow-hidden bg-[var(--border)]">${segs}</div>
+        <div class="absolute top-0 w-1 h-2.5 rounded-full" style="left:calc(${pct(value).toFixed(1)}% - 2px);background:var(--foreground)"></div>
+      </div>
+      <div class="text-[11px] mt-0.5 font-medium" style="color:${COL[cur[2]]}">${esc(cur[3])}</div>
+    </div>`;
+  }
+
+  function chip(text, level = 'muted') {
+    const bg = level === 'good' ? 'color-mix(in srgb, var(--success) 15%, transparent)'
+      : level === 'warn' ? 'color-mix(in srgb, var(--warning) 18%, transparent)'
+      : level === 'bad' ? 'color-mix(in srgb, var(--error) 16%, transparent)'
+      : level === 'info' ? 'color-mix(in srgb, var(--primary) 15%, transparent)'
+      : 'var(--border)';
+    return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium" style="background:${bg};color:${COL[level]}">${esc(text)}</span>`;
+  }
+
+  const ICONS = {
+    good: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+    warn: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    alert: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+    info: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+  };
+
+  // ---------------- Filter & Mode State (localStorage + URL) ----------------
+  const STORAGE_KEY = 'fitbit_unified_report_filters_v1';
+  const DEFAULTS = Object.freeze({ mode: 'easy', range: '90', wear: 'all', dow: 'all', bed: 'all', load: 'all', ma: true, monthlyMetric: 'steps' });
+  const ALLOWED = {
+    mode: new Set(['easy', 'deep']),
+    range: new Set(['7', '14', '30', '60', '90']),
+    wear: new Set(['all', 'full', 'incomplete']),
+    dow: new Set(['all', 'weekday', 'weekend']),
+    bed: new Set(['all', 'early', 'late']),
+    load: new Set(['all', 'hard', 'active', 'rest']),
+    monthlyMetric: new Set(['steps', 'sleep', 'rhr', 'hrv', 'azm']),
+  };
+
+  function validateState(raw) {
+    const s = { ...DEFAULTS };
+    if (!raw || typeof raw !== 'object') return s;
+    for (const k of Object.keys(ALLOWED)) {
+      if (ALLOWED[k].has(String(raw[k]))) s[k] = String(raw[k]);
+    }
+    if (typeof raw.ma === 'boolean') s.ma = raw.ma;
+    else if (raw.ma === '0' || raw.ma === 'false') s.ma = false;
+    else if (raw.ma === '1' || raw.ma === 'true') s.ma = true;
+    return s;
+  }
+
+  function loadState() {
+    let saved = {};
+    try {
+      const txt = window.localStorage.getItem(STORAGE_KEY);
+      if (txt) saved = JSON.parse(txt);
+    } catch (_) {}
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      for (const k of ['mode', 'range', 'wear', 'dow', 'bed', 'load', 'ma', 'monthlyMetric']) {
+        if (sp.has(k)) saved[k] = sp.get(k);
+      }
+      if (!sp.has('mode') && window.location.hash && window.location.hash.startsWith('#sec-') && window.location.hash !== '#sec-easy') {
+        saved.mode = 'deep';
+      }
+    } catch (_) {}
+    return validateState(saved);
+  }
+
+  function saveState(st) {
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (_) {}
+    try {
+      const sp = new URLSearchParams();
+      for (const k of ['mode', 'range', 'wear', 'dow', 'bed', 'load', 'monthlyMetric']) {
+        if (st[k] !== DEFAULTS[k]) sp.set(k, st[k]);
+      }
+      if (st.ma !== DEFAULTS.ma) sp.set('ma', st.ma ? '1' : '0');
+      const qs = sp.toString();
+      window.history.replaceState(null, '', qs ? `?${qs}${window.location.hash}` : (window.location.pathname + window.location.hash));
+    } catch (_) {}
+  }
+
+  let state = loadState();
+  const sortState = {
+    'tbl-recovery': { col: 'date', dir: 'desc' },
+    'tbl-sleep': { col: 'date', dir: 'desc' },
+    'tbl-load': { col: 'date', dir: 'desc' },
+    'tbl-longitudinal': { col: 'month', dir: 'desc' },
+  };
+
+  function filteredDays() {
+    const n = parseInt(state.range, 10) || 90;
+    const slice = ALL_DAYS.slice(-n);
+    return slice.filter(d => {
+      if (state.wear === 'full' && d.wear !== 'full') return false;
+      if (state.wear === 'incomplete' && d.wear === 'full') return false;
+      if (state.dow === 'weekday' && d.isWeekend) return false;
+      if (state.dow === 'weekend' && !d.isWeekend) return false;
+      if (state.bed === 'early' && !isEarlyBed(d.bedtime)) return false;
+      if (state.bed === 'late' && (d.bedtime == null || isEarlyBed(d.bedtime))) return false;
+      if (state.load !== 'all' && d.load !== state.load) return false;
+      return true;
+    });
+  }
+
+  function rollingMean(rows, getter, win = 7) {
+    return rows.map((_, i) => {
+      let sum = 0, cnt = 0;
+      for (let j = Math.max(0, i - win + 1); j <= i; j++) {
+        const v = getter(rows[j]);
+        if (v != null && Number.isFinite(v)) { sum += v; cnt++; }
+      }
+      return cnt >= 2 ? sum / cnt : null;
+    });
+  }
+
+  const meanOf = (rows, getter) => {
+    const xs = rows.map(getter).filter(v => v != null && Number.isFinite(v));
+    return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
+  };
+
+  // ---------------- Generic SVG Chart Engine ----------------
+  function sparkline(vals, color, w = 104, h = 24) {
+    const pts = vals.map((v, i) => [i, v]).filter(p => p[1] != null && Number.isFinite(p[1]));
+    if (pts.length < 2) return `<div class="h-6 text-[11px] text-[var(--muted-foreground)] flex items-center">–</div>`;
+    const ys = pts.map(p => p[1]);
+    const lo = Math.min(...ys), sp = (Math.max(...ys) - lo) || 1;
+    const d = pts.map((p, j) => `${j ? 'L' : 'M'}${((p[0] / Math.max(1, vals.length - 1)) * (w - 4) + 2).toFixed(1)},${(h - 3 - ((p[1] - lo) / sp) * (h - 6)).toFixed(1)}`).join('');
+    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true" class="block mt-1"><path d="${d}" fill="none" style="stroke:${color}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+
+  function renderSvgChart(opts) {
+    const {
+      rows,
+      labels,
+      series, // [{ label, vals, color, type:'line'|'bar', dashed?, axis?:'l'|'r', fmt? }]
+      stacked = false,
+      height = 220,
+      goal = null, // { val, label, color? }
+      band = null, // { lo, hi, color? }
+      emptyMsg = 'ไม่มีข้อมูลที่ตรงกับตัวกรอง',
+    } = opts;
+
+    if (!rows || !rows.length) {
+      return `<div class="py-10 text-center text-xs text-[var(--muted-foreground)]">${esc(emptyMsg)}</div>`;
+    }
+    const W = 780, H = height, pad = { t: 16, r: series.some(s => s.axis === 'r') ? 48 : 16, b: 30, l: 48 };
+    const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+    const scaleOf = (vals, forceZero = false) => {
+      const clean = vals.filter(v => v != null && Number.isFinite(v));
+      if (!clean.length) return { lo: 0, hi: 1 };
+      let lo = Math.min(...clean), hi = Math.max(...clean);
+      if (forceZero) lo = Math.min(0, lo);
+      if (lo === hi) { lo -= 1; hi += 1; }
+      const padSpan = (hi - lo) * 0.1;
+      return { lo: forceZero && lo === 0 ? 0 : lo - padSpan, hi: hi + padSpan };
+    };
+
+    let lVals = [];
+    if (stacked) {
+      for (let i = 0; i < rows.length; i++) {
+        let sum = 0, any = false;
+        for (const s of series) { if (s.vals[i] != null) { sum += s.vals[i]; any = true; } }
+        if (any) lVals.push(sum);
+      }
+      if (goal) lVals.push(goal.val);
+    } else {
+      for (const s of series.filter(x => x.axis !== 'r')) lVals.push(...s.vals);
+      if (goal) lVals.push(goal.val);
+      if (band) lVals.push(band.lo, band.hi);
+    }
+    const rVals = series.filter(x => x.axis === 'r').flatMap(s => s.vals);
+    const hasBars = stacked || series.some(s => s.type === 'bar');
+    const lScale = scaleOf(lVals, hasBars);
+    const rScale = rVals.length ? scaleOf(rVals, false) : null;
+
+    const xOf = i => pad.l + (rows.length === 1 ? pw / 2 : (i / (rows.length - 1)) * pw);
+    const yL = v => pad.t + ph - ((v - lScale.lo) / (lScale.hi - lScale.lo)) * ph;
+    const yR = v => rScale ? pad.t + ph - ((v - rScale.lo) / (rScale.hi - rScale.lo)) * ph : yL(v);
+
+    // Gridlines (4 steps)
+    let grid = '';
+    for (let t = 0; t <= 4; t++) {
+      const y = pad.t + (ph * t) / 4;
+      const lv = lScale.hi - ((lScale.hi - lScale.lo) * t) / 4;
+      grid += `<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="2 3"/>`;
+      grid += `<text x="${pad.l - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted-foreground)" font-size="11" class="mono">${Math.abs(lv) >= 1000 ? (lv / 1000).toFixed(1) + 'k' : (Number.isInteger(lv) ? lv : lv.toFixed(1))}</text>`;
+      if (rScale) {
+        const rv = rScale.hi - ((rScale.hi - rScale.lo) * t) / 4;
+        grid += `<text x="${W - pad.r + 6}" y="${(y + 4).toFixed(1)}" text-anchor="start" fill="var(--muted-foreground)" font-size="11" class="mono">${rv.toFixed(0)}</text>`;
+      }
+    }
+
+    // Optional optimal band
+    let bandSvg = '';
+    if (band) {
+      const y1 = yL(band.hi), y2 = yL(band.lo);
+      bandSvg = `<rect x="${pad.l}" y="${Math.min(y1, y2).toFixed(1)}" width="${pw}" height="${Math.abs(y2 - y1).toFixed(1)}" fill="${band.color || 'var(--success)'}" opacity="0.1"/>`;
+    }
+
+    // Optional goal line
+    let goalSvg = '';
+    if (goal && goal.val != null) {
+      const gy = yL(goal.val);
+      if (gy >= pad.t - 4 && gy <= pad.t + ph + 4) {
+        goalSvg = `<line x1="${pad.l}" y1="${gy.toFixed(1)}" x2="${W - pad.r}" y2="${gy.toFixed(1)}" stroke="${goal.color || 'var(--success)'}" stroke-width="1.25" stroke-dasharray="5 4"/>`
+          + (goal.label ? `<text x="${W - pad.r - 4}" y="${(gy - 4).toFixed(1)}" text-anchor="end" fill="${goal.color || 'var(--success)'}" font-size="11">${esc(goal.label)}</text>` : '');
+      }
+    }
+
+    // Plot marks
+    let marks = '';
+    const slotW = pw / Math.max(rows.length, 1);
+    const barW = Math.max(3, Math.min(24, slotW * 0.68));
+
+    if (stacked) {
+      const yZero = yL(0);
+      for (let i = 0; i < rows.length; i++) {
+        let acc = 0;
+        const cx = xOf(i) - barW / 2;
+        for (const s of series) {
+          const v = s.vals[i];
+          if (v == null || v <= 0) continue;
+          const yTop = yL(acc + v);
+          const yBot = yL(acc);
+          marks += `<rect x="${cx.toFixed(1)}" y="${yTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0.5, yBot - yTop).toFixed(1)}" fill="${s.color}" rx="1.5"/>`;
+          acc += v;
+        }
+      }
+    } else {
+      for (const s of series) {
+        const yFn = s.axis === 'r' ? yR : yL;
+        if (s.type === 'bar') {
+          const yZero = yFn(0);
+          for (let i = 0; i < rows.length; i++) {
+            const v = s.vals[i];
+            if (v == null) continue;
+            const yv = yFn(v);
+            const top = Math.min(yv, yZero), h = Math.max(1.5, Math.abs(yv - yZero));
+            marks += `<rect x="${(xOf(i) - barW / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" fill="${s.color}" opacity="0.82" rx="2"/>`;
+          }
+        } else {
+          let d = '', pen = false;
+          for (let i = 0; i < rows.length; i++) {
+            const v = s.vals[i];
+            if (v == null) { pen = false; continue; }
+            d += `${pen ? 'L' : 'M'}${xOf(i).toFixed(1)},${yFn(v).toFixed(1)}`;
+            pen = true;
+          }
+          if (d) {
+            marks += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" ${s.dashed ? 'stroke-dasharray="5 3"' : ''} stroke-linecap="round" stroke-linejoin="round" opacity="${s.opacity ?? 1}"/>`;
+          }
+          if (rows.length <= 24 && !s.noDots) {
+            for (let i = 0; i < rows.length; i++) {
+              const v = s.vals[i];
+              if (v == null) continue;
+              marks += `<circle cx="${xOf(i).toFixed(1)}" cy="${yFn(v).toFixed(1)}" r="2.8" fill="${s.color}"/>`;
+            }
+          }
+        }
+      }
+    }
+
+    // X-axis ticks (max 7 labels)
+    let xTicks = '';
+    const step = Math.max(1, Math.ceil(rows.length / 7));
+    for (let i = 0; i < rows.length; i += step) {
+      xTicks += `<text x="${xOf(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--muted-foreground)" font-size="11">${esc(labels[i])}</text>`;
+    }
+    if (rows.length > 1 && (rows.length - 1) % step !== 0) {
+      xTicks += `<text x="${xOf(rows.length - 1).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--muted-foreground)" font-size="11">${esc(labels[rows.length - 1])}</text>`;
+    }
+
+    // Interactive hover columns
+    let hoverCols = '';
+    for (let i = 0; i < rows.length; i++) {
+      const cx = xOf(i);
+      const tipLines = [`<div class="font-semibold mb-1">${esc(labels[i])}</div>`];
+      for (const s of series) {
+        if (s.hideInTip) continue;
+        const v = s.vals[i];
+        const formatted = v == null ? '–' : (s.fmt ? s.fmt(v) : fmtDec(v, 1));
+        tipLines.push(`<div class="flex items-center justify-between gap-3"><span class="flex items-center gap-1.5 text-[var(--muted-foreground)]"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${s.color}"></span>${esc(s.label)}</span><span class="mono font-medium">${esc(formatted)}</span></div>`);
+      }
+      hoverCols += `<rect class="hover-col" x="${(cx - slotW / 2).toFixed(1)}" y="${pad.t}" width="${Math.max(6, slotW).toFixed(1)}" height="${ph}" fill="transparent" data-x="${cx.toFixed(1)}" data-tip="${esc(tipLines.join(''))}"/>`;
+    }
+
+    // Legend
+    const legend = `<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)] mb-2">${series.filter(s => !s.hideInLegend).map(s =>
+      `<span class="inline-flex items-center gap-1.5"><span style="display:inline-block;width:12px;height:${s.type === 'bar' ? '8px' : '2.5px'};border-radius:2px;${s.dashed ? `border-top:2px dashed ${s.color}` : `background:${s.color}`}"></span>${esc(s.label)}</span>`
+    ).join('')}</div>`;
+
+    return `${legend}<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto min-w-[420px] block" role="img" aria-label="${esc(opts.ariaLabel || 'กราฟข้อมูลสุขภาพ')}">
+      ${bandSvg}${grid}${goalSvg}${marks}${xTicks}
+      <line class="chart-crosshair" x1="0" y1="${pad.t}" x2="0" y2="${pad.t + ph}" stroke="var(--muted-foreground)" stroke-width="1" stroke-dasharray="3 3" style="opacity:0"/>
+      ${hoverCols}
+    </svg><div class="chart-tip" hidden></div>`;
+  }
+
+  // ---------------- Sortable Accessible Table Builder ----------------
+  function renderSortableTable(tableId, columns, rows) {
+    const el = document.getElementById(tableId);
+    if (!el) return;
+    const st = sortState[tableId] || { col: columns[0].key, dir: 'desc' };
+    const sorted = [...rows].sort((a, b) => {
+      const col = columns.find(c => c.key === st.col) || columns[0];
+      const va = col.val ? col.val(a) : a[col.key];
+      const vb = col.val ? col.val(b) : b[col.key];
+      if (va == null && vb == null) return 0;
+      if (va == null) return 1;
+      if (vb == null) return -1;
+      const cmp = typeof va === 'string' ? va.localeCompare(vb) : (va - vb);
+      return st.dir === 'asc' ? cmp : -cmp;
+    });
+
+    const thead = `<thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">${columns.map(c => {
+      const active = st.col === c.key;
+      const ariaSort = active ? (st.dir === 'asc' ? 'ascending' : 'descending') : 'none';
+      const ind = active ? (st.dir === 'asc' ? '▲' : '▼') : '⇅';
+      return `<th scope="col" aria-sort="${ariaSort}" class="py-2 px-2.5 font-medium whitespace-nowrap ${c.align === 'right' ? 'text-right' : 'text-left'}">
+        <button type="button" class="sort-btn" command="--sort" data-table="${esc(tableId)}" data-col="${esc(c.key)}">
+          <span>${esc(c.label)}</span><span class="sort-ind" aria-hidden="true">${ind}</span>
+        </button>
+      </th>`;
+    }).join('')}</tr></thead>`;
+
+    const tbody = `<tbody>${sorted.length ? sorted.map(r =>
+      `<tr class="border-b border-[var(--border)]/60 hover:bg-[var(--content)]/60 transition-colors">${columns.map(c => {
+        const html = c.render ? c.render(r) : esc(r[c.key] ?? '–');
+        return `<td class="py-2 px-2.5 whitespace-nowrap ${c.align === 'right' ? 'text-right mono' : ''}">${html}</td>`;
+      }).join('')}</tr>`
+    ).join('') : `<tr><td colspan="${columns.length}" class="py-6 text-center text-[var(--muted-foreground)]">ไม่มีข้อมูลที่ตรงกับตัวกรอง</td></tr>`}</tbody>`;
+
+    el.innerHTML = thead + tbody;
+  }
+
+  // ---------------- Static Sections (Header, Overview, Glossary) ----------------
+  function renderHeader() {
+    const lastDate = ALL_DAYS.length ? ALL_DAYS[ALL_DAYS.length - 1].date : (META.endExclusive || '–');
+    document.getElementById('header-meta').textContent =
+      `${META.start || '–'} ถึง ${lastDate} · ${META.tz || 'Asia/Bangkok'} · อัปเดต ${(META.generatedAt || '').replace('T', ' ').slice(0, 16)}`;
+    const cov = A.coverage || {};
+    document.getElementById('coverage-pills').innerHTML = [
+      `มีข้อมูล ${cov.daysWithAnyData ?? ALL_DAYS.length}/${ALL_DAYS.length} วัน`,
+      `นอน ${cov.daysWithSleep ?? 0} คืน`,
+      `ออกกำลังกาย ${cov.exerciseSessions ?? 0} ครั้ง`,
+      `${(META.typesWithData || []).length} data types`,
+    ].map(t => `<span class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">${esc(t)}</span>`).join('');
+
+    const fk = Object.keys(META.typesFailed || {});
+    if (fk.length) {
+      document.getElementById('failed-banner').innerHTML = `<details class="text-xs rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-2.5">
+        <summary class="cursor-pointer font-medium" style="color:var(--warning)">ดึงข้อมูลไม่สำเร็จ ${fk.length} data types (อาจยังไม่ได้อนุญาต scope)</summary>
+        <ul class="mt-2 space-y-1 text-[var(--muted-foreground)] mono">${fk.map(k => `<li>${esc(k)}: ${esc(META.typesFailed[k])}</li>`).join('')}</ul>
+      </details>`;
+    }
+    if (META.partialToday) {
+      document.getElementById('partial-today-note').textContent = `หมายเหตุ: ข้อมูลวันที่ ${shortDate(META.partialToday)} ยังไม่ครบวัน`;
+    }
+  }
+
+  function renderOverview() {
+    // Wear Guard Alert (last 7d)
+    if (P && Array.isArray(P.daily) && ALL_DAYS.length) {
+      const cutoff = ALL_DAYS[Math.max(0, ALL_DAYS.length - 7)].date;
+      const miss = P.daily.filter(p => p.date >= cutoff && (p.wear === 'no_sleep' || p.wear === 'no_data'));
+      if (miss.length) {
+        document.getElementById('wear-alert').innerHTML = `<div class="flex items-start gap-2.5 text-xs rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-3" style="border-left:4px solid var(--warning)">
+          <span class="shrink-0 mt-0.5" style="color:var(--warning)">${ICONS.warn}</span>
+          <div><b style="color:var(--warning)">${term('wear', 'ข้อมูลการนอนขาด')} ${miss.length} คืนใน 7 วันล่าสุด</b> (${miss.map(p => shortDate(p.date)).join(', ')}) — ระบบไม่นับเป็นวันพัก และตัดออกจากค่าเฉลี่ย/ดัชนีความพร้อม (ข้อมูลครบถึง ${esc(P.completeThrough || '–')})</div>
+        </div>`;
+      }
+    }
+
+    // 4 Hero Status Cards
+    const heroCards = [];
+    if (P) {
+      const r = P.readiness?.latest;
+      if (r) {
+        const [c] = LVL[r.level] || ['muted'];
+        heroCards.push(`<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]"><span>${term('readiness', 'ความพร้อมวันนี้')}</span><span class="mono">${shortDate(r.date)}</span></div>
+            <div class="flex items-baseline gap-2 mt-1.5"><span class="text-3xl font-bold mono" style="color:${COL[c]}">${r.score}</span><span class="text-xs font-semibold" style="color:${COL[c]}">${esc(r.label)}</span></div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1 leading-relaxed">${esc(r.advice)}</p>
+          </div>
+          ${rangeBar(r.score, BANDS.readiness)}
+        </div>`);
+      }
+      const L = P.trainingLoad, a = L?.acwr, cur = L?.currentWeek;
+      if (a && a.ratio != null) {
+        heroCards.push(`<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]"><span>${term('acwr', 'โหลดฝึก ACWR (7:28)')}</span><span class="mono">${shortDate(L.asOf)}</span></div>
+            <div class="flex items-baseline gap-2 mt-1.5"><span class="text-3xl font-bold mono" style="color:${COL[ZONE_COL[a.zone] || 'muted']}">${a.ratio.toFixed(2)}</span><span class="text-xs font-semibold" style="color:${COL[ZONE_COL[a.zone] || 'muted']}">${esc(a.text)}</span></div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">${cur ? `สัปดาห์นี้ active ${cur.activeDays}/7 วัน · ${esc(cur.pattern)}` : ''}</p>
+          </div>
+          ${rangeBar(a.ratio, BANDS.acwr)}
+        </div>`);
+      }
+      const sl = P.sleep;
+      if (sl?.debt) {
+        const dCol = sl.debt.debtMin > 300 ? 'bad' : sl.debt.debtMin > 120 ? 'warn' : 'good';
+        heroCards.push(`<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]"><span>${term('debt', 'หนี้การนอน 7 คืน')}</span><span class="mono">${sl.debt.validNights}/${sl.debt.windowNights} คืน</span></div>
+            <div class="flex items-baseline gap-2 mt-1.5"><span class="text-3xl font-bold mono" style="color:${COL[dCol]}">${hm(sl.debt.debtMin)}</span></div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">เฉลี่ย ${hm(sl.debt.avgPerNightMin)}/คืน · เป้า 7 ชม.</p>
+          </div>
+          ${rangeBar(sl.debt.debtMin, BANDS.debt)}
+        </div>`);
+      }
+      const dr = sl?.architecture?.deepRemPct30;
+      if (dr != null) {
+        const drCol = sl.architecture.status === 'good' ? 'good' : sl.architecture.status === 'low' ? 'bad' : 'warn';
+        heroCards.push(`<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]"><span>${term('deeprem', 'หลับลึก + REM (30 วัน)')}</span><span class="mono">7d: ${sl.architecture.deepRemPct7 != null ? sl.architecture.deepRemPct7.toFixed(0) + '%' : '–'}</span></div>
+            <div class="flex items-baseline gap-2 mt-1.5"><span class="text-3xl font-bold mono" style="color:${COL[drCol]}">${dr.toFixed(0)}%</span><span class="text-xs text-[var(--muted-foreground)]">เกณฑ์ ~40–45%</span></div>
+          </div>
+          ${rangeBar(dr, BANDS.deepRem)}
+        </div>`);
+      }
+    }
+    document.getElementById('hero-status').innerHTML = heroCards.join('');
+
+    // 6 Core KPI Cards with 14d Sparkline & Range Bar
+    const kpiDefs = [
+      ['steps', 'ก้าวเดิน/วัน', v => fmtInt(v), false],
+      ['sleep', 'เวลานอนหลับ', hm, false],
+      ['rhr', 'RHR', v => fmtDec(v, 0) + ' bpm', true],
+      ['hrv', 'HRV', v => fmtDec(v, 0) + ' ms', false],
+      ['azm', 'AZM/วัน', v => fmtDec(v, 0) + ' น.', false],
+      ['spo2', 'SpO₂', v => fmtDec(v, 1) + '%', false],
+    ];
+    const hrvComp = P?.readiness?.latest?.components?.find(c => c.id === 'hrv');
+    document.getElementById('kpi-strip').innerHTML = kpiDefs.map(([id, lbl, fmtFn, lowerBetter], idx) => {
+      const k = H[id], st = k ? S[k] : null;
+      if (!st || st.mean7 == null) return '';
+      const dp = st.delta7Pct;
+      let deltaHtml = '';
+      if (dp != null) {
+        const up = dp >= 0, good = lowerBetter ? !up : up;
+        const c = Math.abs(dp) < 3 ? 'var(--muted-foreground)' : (good ? 'var(--success)' : 'var(--warning)');
+        deltaHtml = `<span class="text-xs mono font-medium" style="color:${c}">${up ? '▲' : '▼'}${Math.abs(dp).toFixed(0)}%</span>`;
+      }
+      const vals14 = ALL_DAYS.slice(-14).map(d => metricNum(d.metrics, k));
+      let bandHtml = '';
+      if (id === 'azm' && A.goals?.azmLast7 != null) {
+        bandHtml = rangeBar(A.goals.azmLast7, BANDS.azmWeek) + `<div class="text-[11px] text-[var(--muted-foreground)] mono">7d รวม ${Math.round(A.goals.azmLast7)} น.</div>`;
+      } else if (id === 'hrv' && hrvComp) {
+        const mu = hrvComp.baselineMean, sd = hrvComp.baselineSd || 1, lo = Math.max(0, mu - 3 * sd), hi = mu + 3 * sd;
+        bandHtml = rangeBar(st.mean7, [lo, hi, [[lo, mu - sd, 'warn', 'ต่ำกว่าปกติ'], [mu - sd, mu + sd, 'good', 'ปกติของคุณ'], [mu + sd, hi + 0.01, 'info', 'สูงกว่าปกติ']]]);
+      } else if (BANDS[id]) {
+        bandHtml = rangeBar(st.mean7, BANDS[id]);
+      }
+      return `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col justify-between">
+        <div>
+          <div class="text-xs text-[var(--muted-foreground)]">${term(id, lbl)}</div>
+          <div class="flex items-baseline gap-1.5 mt-1"><span class="text-lg font-semibold mono">${esc(fmtFn(st.mean7))}</span>${deltaHtml}</div>
+          ${sparkline(vals14, C(idx))}
+        </div>
+        ${bandHtml}
+      </div>`;
+    }).join('');
+
+    // Agent Insights Card
+    const levelMap = { good: 'good', warn: 'warn', alert: 'bad', info: 'info' };
+    const itemsHtml = (INS.items || []).map(it => {
+      const lv = levelMap[it.level] || 'info';
+      const ic = ICONS[it.level] || ICONS.info;
+      return `<li class="flex items-start gap-2.5 p-2.5 rounded-lg bg-[var(--background)]/60 border border-[var(--border)]/70">
+        <span class="shrink-0 mt-0.5" style="color:${COL[lv]}">${ic}</span>
+        <div class="text-xs leading-relaxed"><span class="font-semibold text-[var(--foreground)]">${esc(it.title)}</span> — <span class="text-[var(--muted-foreground)]">${esc(it.text)}</span></div>
+      </li>`;
+    }).join('');
+    const recsHtml = (INS.recommendations || []).length
+      ? `<div class="pt-3 border-t border-[var(--border)]"><h4 class="text-xs font-semibold text-[var(--foreground)] mb-2">คำแนะนำเฉพาะบุคคล</h4><ol class="list-decimal pl-5 space-y-1 text-xs text-[var(--muted-foreground)] leading-relaxed">${INS.recommendations.map(r => `<li>${esc(r)}</li>`).join('')}</ol></div>`
+      : '';
+    document.getElementById('agent-insights').innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 h-full space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold">บทวิเคราะห์และคำแนะนำจาก Agent</h3>
+        <span class="text-[11px] text-[var(--muted-foreground)]">จากข้อมูลจริงต่อเนื่อง</span>
+      </div>
+      ${INS.summary ? `<p class="text-sm leading-relaxed text-[var(--foreground)]">${esc(INS.summary)}</p>` : '<p class="text-xs text-[var(--muted-foreground)]">ยังไม่มีบทวิเคราะห์ — รันสกิล /fitbit-report เพื่อสร้างบทวิเคราะห์ล่าสุด</p>'}
+      ${itemsHtml ? `<ul class="space-y-2">${itemsHtml}</ul>` : ''}
+      ${recsHtml}
+    </div>`;
+
+    // Goals Progress Panel
+    const g = A.goals || {}, gRows = [];
+    if (g.stepsGoalDays != null) gRows.push(['ก้าวเดิน ≥ 8,000 ก้าว/วัน', g.stepsGoalDays / Math.max(1, ALL_DAYS.length), `${g.stepsGoalDays}/${ALL_DAYS.length} วัน`]);
+    if (g.azmLast7 != null) gRows.push(['AZM ≥ 150 นาที/สัปดาห์ (WHO)', Math.min(1, g.azmLast7 / (g.azmGoal || 150)), `${Math.round(g.azmLast7)}/${g.azmGoal || 150} น.`]);
+    const sl7 = S[H.sleep]?.mean7;
+    if (sl7 != null) gRows.push(['นอนหลับ ≥ 7 ชม. (เฉลี่ย 7 วัน)', Math.min(1, sl7 / 420), hm(sl7)]);
+    if (P?.wear?.fullRate != null) gRows.push(['ความครบถ้วนการสวมใส่ (90 วัน)', P.wear.fullRate, `${Math.round(P.wear.fullRate * 100)}%`]);
+    document.getElementById('goals-panel').innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 h-full flex flex-col justify-between">
+      <div>
+        <h3 class="text-sm font-semibold mb-3">เป้าหมายสุขภาพ</h3>
+        <div class="space-y-3.5">${gRows.map(([t, p, v]) => `<div>
+          <div class="flex justify-between text-xs mb-1"><span class="text-[var(--foreground)]">${esc(t)}</span><span class="mono text-[var(--muted-foreground)]">${esc(v)}</span></div>
+          <div class="h-2 rounded-full bg-[var(--border)] overflow-hidden"><div class="h-full rounded-full" style="width:${Math.min(100, Math.round(p * 100))}%;background:${p >= 1 ? 'var(--success)' : 'var(--primary)'}"></div></div>
+        </div>`).join('')}</div>
+      </div>
+      <div class="text-[11px] text-[var(--muted-foreground)] pt-4 mt-4 border-t border-[var(--border)]">เกณฑ์อ้างอิงปรับตามแนวทาง WHO และ baseline ส่วนตัว 30 วัน</div>
+    </div>`;
+  }
+
+  function renderReadinessStatic() {
+    const det = document.getElementById('readiness-detail');
+    const stripEl = document.getElementById('readiness-strip-card');
+    if (!P || !P.readiness?.latest) {
+      det.innerHTML = `<div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 text-xs text-[var(--muted-foreground)]">ข้อมูลไม่พอสำหรับคำนวณดัชนีความพร้อม (ต้องมี baseline อย่างน้อย 10 คืนที่นอนครบ)</div>`;
+      return;
+    }
+    const r = P.readiness.latest;
+    const [c] = LVL[r.level] || ['muted'];
+    const unit = { hrv: v => fmtDec(v, 1) + ' ms', rhr: v => fmtDec(v, 0) + ' bpm', sleep: hm, temp: v => fmtSigned(v, 2) + '°C' };
+    const rows = (r.components || []).map(x => {
+      const zc = x.favourableZ >= 0.5 ? 'good' : x.favourableZ <= -1 ? 'bad' : x.favourableZ < 0 ? 'warn' : 'muted';
+      return `<tr class="border-t border-[var(--border)]/70">
+        <td class="py-2 pr-3 font-medium">${term(x.id === 'temp' ? 'temp_delta' : x.id, x.label)}</td>
+        <td class="py-2 pr-3 text-right mono">${esc(unit[x.id] ? unit[x.id](x.value) : x.value)}</td>
+        <td class="py-2 pr-3 text-right mono text-[var(--muted-foreground)]">${esc(unit[x.id] ? unit[x.id](x.baselineMean) : x.baselineMean)} ± ${x.id === 'sleep' ? Math.round(x.baselineSd) + ' น.' : fmtDec(x.baselineSd, 1)}</td>
+        <td class="py-2 pr-3 text-right mono">${chip(fmtSigned(x.z, 2), zc)}</td>
+        <td class="py-2 text-right mono text-[var(--muted-foreground)]">${Math.round(x.weight * 100)}%</td>
+      </tr>`;
+    }).join('');
+
+    det.innerHTML = `<div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-col justify-between">
+        <div>
+          <div class="text-xs text-[var(--muted-foreground)]">คะแนนความพร้อมล่าสุด · ${shortDate(r.date)}</div>
+          <div class="flex items-baseline gap-2 mt-1"><span class="text-4xl font-bold mono" style="color:${COL[c]}">${r.score}</span><span class="text-sm font-semibold" style="color:${COL[c]}">/100 · ${esc(r.label)}</span></div>
+          <p class="text-sm mt-2 leading-relaxed">${esc(r.advice)}</p>
+          ${rangeBar(r.score, BANDS.readiness)}
+          ${r.redFlags?.length ? `<div class="mt-3 p-2.5 rounded-lg text-xs" style="background:color-mix(in srgb,var(--error) 12%,transparent);color:var(--error)"><b>สัญญาณเฝ้าระวัง:</b> ${esc(r.redFlags.join(', '))}</div>` : ''}
+          ${r.missing?.length ? `<p class="text-xs text-[var(--muted-foreground)] mt-2">ไม่มีข้อมูลวันนี้: ${esc(r.missing.join(', '))}</p>` : ''}
+        </div>
+        <p class="text-[11px] text-[var(--muted-foreground)] mt-3 pt-3 border-t border-[var(--border)]">${esc(P.readiness.method || '')}</p>
+      </div>
+      <div class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5">
+        <div class="flex items-baseline justify-between mb-2"><h3 class="text-sm font-semibold">องค์ประกอบคะแนนความพร้อม (z-score)</h3><span class="text-xs text-[var(--muted-foreground)]">เทียบ baseline 30 วัน</span></div>
+        <div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-[var(--muted-foreground)] text-left"><th class="pb-2 pr-3">ตัวชี้วัด</th><th class="pb-2 pr-3 text-right">วันนี้</th><th class="pb-2 pr-3 text-right">Baseline ± SD</th><th class="pb-2 pr-3 text-right">z-score</th><th class="pb-2 text-right">น้ำหนัก</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <p class="text-[11px] text-[var(--muted-foreground)] mt-3">z คือระยะห่างจากค่าเฉลี่ยส่วนตัว (หน่วย SD); สีเขียว = เอื้อต่อการฝึก · อุณหภูมิผิวถือว่าเบี่ยงเบนทั้งสูงและต่ำเป็นสัญญาณต้องระวัง</p>
+      </div>`;
+
+    // 30-day readiness visual strip
+    const last30 = (P.daily || []).slice(-30);
+    const cells = last30.map(p => {
+      const bg = p.readinessLevel ? `background:${COL[LVL[p.readinessLevel][0]]};opacity:0.85` : 'border:1px dashed var(--border)';
+      const tip = `${p.date} · ${p.readiness != null ? p.readiness + ' (' + LVL[p.readinessLevel][1] + ')' : 'ไม่มีดัชนี (' + (WEAR_UI[p.wear]?.[0] || p.wear) + ')'}`;
+      return `<div class="flex-1 min-w-[8px] h-6 rounded-sm" style="${bg}" title="${esc(tip)}"></div>`;
+    }).join('');
+    stripEl.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <h3 class="text-sm font-semibold">แถบความพร้อมย้อนหลัง 30 วัน</h3>
+        <div class="flex flex-wrap gap-3 text-[11px] text-[var(--muted-foreground)]">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--success)"></span>พร้อม (≥60)</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--warning)"></span>ปานกลาง</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--error)"></span>พักฟื้น (&lt;40)</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block border border-dashed border-[var(--border)]"></span>ข้อมูลการนอนขาด</span>
+        </div>
+      </div>
+      <div class="flex gap-1">${cells}</div>
+    </div>`;
+  }
+
+  function renderSleepStatic() {
+    if (!P?.sleep) return;
+    const s = P.sleep, ar = s.architecture, d = s.debt, j = s.socialJetlag;
+    const stc = ar.status === 'good' ? 'good' : ar.status === 'low' ? 'bad' : 'warn';
+    const c1 = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between">
+      <div>
+        <div class="text-xs text-[var(--muted-foreground)]">${term('deeprem', 'สัดส่วน Deep + REM')}</div>
+        <div class="text-2xl font-bold mono mt-1" style="color:${COL[stc]}">${ar.deepRemPct30 != null ? ar.deepRemPct30.toFixed(1) + '%' : '–'}</div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">เฉลี่ย 30 วัน · 7 วันล่าสุด ${ar.deepRemPct7 != null ? ar.deepRemPct7.toFixed(1) + '%' : '–'} (เกณฑ์ ~40–45%)</p>
+      </div>
+      ${rangeBar(ar.deepRemPct30, BANDS.deepRem)}
+    </div>`;
+
+    const dCol = d.debtMin > 300 ? 'bad' : d.debtMin > 120 ? 'warn' : 'good';
+    const unrec = d.unrecordedNights?.length
+      ? `<p class="text-[11px] mt-2" style="color:var(--warning)">ไม่นับคืนที่ขาดข้อมูล: ${d.unrecordedNights.map(shortDate).join(', ')}</p>` : '';
+    const c2 = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between">
+      <div>
+        <div class="text-xs text-[var(--muted-foreground)]">${term('debt', 'หนี้การนอนสะสม 7 คืน')}</div>
+        <div class="text-2xl font-bold mono mt-1" style="color:${COL[dCol]}">${hm(d.debtMin)}</div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">เฉลี่ย ${hm(d.avgPerNightMin)}/คืน (${d.validNights}/${d.windowNights} คืน) · ${d.avgDeficitPerNightMin >= 0 ? 'ขาด' : 'เกิน'} ${hm(Math.abs(d.avgDeficitPerNightMin))}/คืน</p>
+        ${unrec}
+      </div>
+      ${rangeBar(d.debtMin, BANDS.debt)}
+    </div>`;
+
+    const r = j?.result;
+    const rowJ = (x, lbl) => `<tr class="border-t border-[var(--border)]/70">
+      <td class="py-1.5 pr-2 font-medium">${esc(lbl)}</td>
+      <td class="py-1.5 pr-2 text-right mono">${x?.nights ?? 0}</td>
+      <td class="py-1.5 pr-2 text-right mono">${x?.nights ? clockFrom18(x.bedtimeMin) : '–'}</td>
+      <td class="py-1.5 pr-2 text-right mono">${x?.nights ? clockFrom18(x.waketimeMin - 18 * 60) : '–'}</td>
+      <td class="py-1.5 text-right mono">${x?.nights ? hm(x.sleepMin) : '–'}</td>
+    </tr>`;
+    const c3 = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-semibold">${term('jetlag', 'Social Jetlag (วันทำงาน vs วันหยุด)')}</span>
+        ${r ? chip(`${Math.round(r.socialJetlagMin)} นาที`, r.socialJetlagMin >= 60 ? 'bad' : r.socialJetlagMin >= 30 ? 'warn' : 'good') : ''}
+      </div>
+      <div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-[var(--muted-foreground)] text-left"><th class="pb-1 pr-2">กลุ่ม</th><th class="pb-1 pr-2 text-right">คืน</th><th class="pb-1 pr-2 text-right">เข้านอน</th><th class="pb-1 pr-2 text-right">ตื่น</th><th class="pb-1 text-right">หลับจริง</th></tr></thead><tbody>${rowJ(j.work, 'วันทำงาน')}${rowJ(j.free, 'วันหยุด (ศ./ส.)')}</tbody></table></div>
+      ${r ? `<p class="text-[11px] text-[var(--muted-foreground)] mt-2">วันหยุดเข้านอน${r.bedtimeShiftMin >= 0 ? 'ช้ากว่า' : 'เร็วกว่า'} ${Math.abs(Math.round(r.bedtimeShiftMin))} น. · ตื่น${r.waketimeShiftMin >= 0 ? 'สายกว่า' : 'เช้ากว่า'} ${Math.abs(Math.round(r.waketimeShiftMin))} น.</p>` : `<p class="text-xs text-[var(--muted-foreground)] mt-2">${esc(j?.note || 'ข้อมูลไม่พอ')}</p>`}
+    </div>`;
+    document.getElementById('sleep-cards').innerHTML = c1 + c2 + c3;
+
+    // Sleep quality & regularity strip
+    const q = s.quality, reg = s.regularity;
+    if (q || reg) {
+      const regCol = reg?.bedtimeSdMin == null ? 'muted' : reg.bedtimeSdMin <= 30 ? 'good' : reg.bedtimeSdMin <= 60 ? 'warn' : 'bad';
+      document.getElementById('sleep-quality-bar').innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div>
+          <div class="text-[var(--muted-foreground)]">ประสิทธิภาพการนอน (30 วัน)</div>
+          <div class="text-base font-bold mono mt-0.5">${q?.efficiencyPct30 != null ? q.efficiencyPct30.toFixed(1) + '%' : '–'}</div>
+          <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${esc(q?.issue || '–')}</div>
+        </div>
+        <div>
+          <div class="text-[var(--muted-foreground)]">หลับยาก / ตื่นกลางดึก (เฉลี่ย 30 วัน)</div>
+          <div class="text-base font-bold mono mt-0.5">${q?.latencyMin30 != null ? Math.round(q.latencyMin30) + ' น.' : '–'} / ${q?.awakeMin30 != null ? Math.round(q.awakeMin30) + ' น.' : '–'}</div>
+          <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">เวลาเริ่มหลับ / เวลาตื่นระหว่างคืน</div>
+        </div>
+        <div>
+          <div class="text-[var(--muted-foreground)]">ความสม่ำเสมอเวลาเข้านอน (14 วัน)</div>
+          <div class="flex items-center gap-2 mt-0.5"><span class="text-base font-bold mono">${reg?.bedtimeSdMin != null ? '±' + Math.round(reg.bedtimeSdMin) + ' น.' : '–'}</span>${reg?.label ? chip(reg.label, regCol) : ''}</div>
+          <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">เวลาตื่น ±${reg?.waketimeSdMin != null ? Math.round(reg.waketimeSdMin) : '–'} น. (n=${reg?.n ?? 0})</div>
+        </div>
+      </div>`;
+    }
+  }
+
+  function renderTodayPlan() {
+    const plan = P?.todayPlan, ill = P?.illnessSignal;
+    if (!plan && !ill) return;
+    const illBadge = ill && ill.level !== 'normal'
+      ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium" style="background:color-mix(in srgb, ${ill.level === 'elevated' ? 'var(--error)' : 'var(--warning)'} 16%, transparent);color:${ill.level === 'elevated' ? 'var(--error)' : 'var(--warning)'}">${ICONS.warn}<span>${esc(ill.label)}</span></span>`
+      : '';
+    const [aLo, aHi] = plan?.targetAzmRange || [0, 0];
+    const reasons = (plan?.reasons || []).map(r => `<li class="text-xs text-[var(--muted-foreground)]">• ${esc(r)}</li>`).join('');
+    document.getElementById('today-plan').innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3" style="border-left:4px solid var(--primary)">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">แผนวันนี้ (Today's Action Plan)</span>
+          ${illBadge}
+        </div>
+        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--foreground)]">${esc(plan?.intensity || '–')}</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div class="rounded-lg bg-[var(--secondary)]/50 px-3 py-2"><div class="text-[var(--muted-foreground)]">เป้า AZM วันนี้</div><div class="text-base font-bold mono mt-0.5">${aLo}–${aHi} นาที</div></div>
+        <div class="rounded-lg bg-[var(--secondary)]/50 px-3 py-2"><div class="text-[var(--muted-foreground)]">เป้าก้าวเดิน</div><div class="text-base font-bold mono mt-0.5">${fmtInt(plan?.targetSteps)} ก้าว</div></div>
+        <div class="rounded-lg bg-[var(--secondary)]/50 px-3 py-2"><div class="text-[var(--muted-foreground)]">เวลาเข้านอนแนะนำคืนนี้</div><div class="text-base font-bold mono mt-0.5">${esc(plan?.targetBedtime || '–')} น.</div></div>
+      </div>
+      ${reasons ? `<ul class="space-y-0.5">${reasons}</ul>` : ''}
+    </div>`;
+  }
+
+  function renderExerciseIntel() {
+    const ex = P?.exerciseIntel;
+    if (!ex || (!ex.sessions30 && !ex.hrZoneDist30?.totalMin)) return;
+    const z = ex.hrZoneDist30 || {};
+    const zBar = z.totalMin > 0
+      ? `<div class="flex h-2.5 rounded-full overflow-hidden mt-2 bg-[var(--secondary)]">
+          <div title="Fat Burn ${z.fatBurnPct}%" style="width:${z.fatBurnPct || 0}%;background:var(--chart-2)"></div>
+          <div title="Cardio ${z.cardioPct}%" style="width:${z.cardioPct || 0}%;background:var(--chart-4)"></div>
+          <div title="Peak ${z.peakPct}%" style="width:${z.peakPct || 0}%;background:var(--error)"></div>
+        </div>
+        <div class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[var(--muted-foreground)] mt-1.5 mono">
+          <span>Fat Burn ${z.fatBurnPct ?? 0}% (${fmtInt(z.fatBurnMin)} น.)</span>
+          <span>Cardio ${z.cardioPct ?? 0}% (${fmtInt(z.cardioMin)} น.)</span>
+          <span>Peak ${z.peakPct ?? 0}% (${fmtInt(z.peakMin)} น.)</span>
+        </div>` : '';
+    const recRows = (ex.recoveryByType || []).map(r => `<tr class="border-t border-[var(--border)]/70">
+      <td class="py-1.5 pr-3 font-medium">${esc(r.type)}</td>
+      <td class="py-1.5 pr-3 text-right mono">${r.n}</td>
+      <td class="py-1.5 pr-3 text-right mono" style="color:${r.meanNextNightHrvPct >= 0 ? 'var(--success)' : 'var(--warning)'}">${fmtSigned(r.meanNextNightHrvPct, 1)}%</td>
+      <td class="py-1.5 text-[var(--muted-foreground)]">${esc(r.evidence)}</td>
+    </tr>`).join('');
+    document.getElementById('exercise-intel-card').innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 class="text-sm font-semibold">วิเคราะห์การออกกำลังกายและโซนหัวใจ (30 วันล่าสุด)</h3>
+        <span class="text-xs text-[var(--muted-foreground)] mono">${fmtInt(ex.sessions30)} ครั้ง · รวม ${fmtInt(ex.totalDurationMin30)} นาที</span>
+      </div>
+      ${zBar}
+      ${recRows ? `<div class="pt-2 border-t border-[var(--border)]"><div class="text-xs font-medium mb-1.5">ผล HRV คืนถัดไปแยกตามชนิดกีฬา (90 วัน)</div><div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-[var(--muted-foreground)] text-left"><th class="pb-1 pr-3">ชนิดกีฬา</th><th class="pb-1 pr-3 text-right">จำนวนครั้ง</th><th class="pb-1 pr-3 text-right">HRV คืนถัดไป vs 14d</th><th class="pb-1">ความน่าเชื่อถือ</th></tr></thead><tbody>${recRows}</tbody></table></div><p class="text-[11px] text-[var(--muted-foreground)] mt-1.5">${esc(ex.caveat || '')}</p></div>` : ''}
+    </div>`;
+  }
+
+  function renderLoadAndLagStatic() {
+    // Weekly consistency table
+    if (P?.trainingLoad?.weeks?.length) {
+      const L = P.trainingLoad;
+      const rows = [...L.weeks].reverse().map(w => `<tr class="border-t border-[var(--border)]/70">
+        <td class="py-2 pr-3 mono">${shortDate(w.from)} – ${shortDate(w.to)}</td>
+        <td class="py-2 pr-3 text-right mono font-medium">${fmtInt(w.totalAzm)}</td>
+        <td class="py-2 pr-3 text-right mono">${w.activeDays}/${w.validDays} วัน</td>
+        <td class="py-2 pr-3 text-right mono">${w.topDay ? `${shortDate(w.topDay)} (${Math.round((w.topDayShare || 0) * 100)}%)` : '–'}</td>
+        <td class="py-2 pr-3">${w.meetsWho150 ? chip('ถึงเกณฑ์ WHO', 'good') : chip('ต่ำกว่า 150', 'warn')}</td>
+        <td class="py-2 text-[var(--muted-foreground)]">${esc(w.pattern || '–')}</td>
+      </tr>`).join('');
+      document.getElementById('weekly-consistency-card').innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+          <h3 class="text-sm font-semibold">ความสม่ำเสมอของกิจกรรมรายสัปดาห์ (ย้อนหลัง 8 สัปดาห์)</h3>
+          <span class="text-xs text-[var(--muted-foreground)]">วัน active = AZM ≥ ${L.activeDayThresholdAzm} นาที</span>
+        </div>
+        <div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-[var(--muted-foreground)] text-left"><th class="pb-2 pr-3">สัปดาห์</th><th class="pb-2 pr-3 text-right">AZM รวม</th><th class="pb-2 pr-3 text-right">วัน Active</th><th class="pb-2 pr-3 text-right">วันสูงสุด (สัดส่วน)</th><th class="pb-2 pr-3">เกณฑ์ WHO 150</th><th class="pb-2">รูปแบบ</th></tr></thead><tbody>${rows}</tbody></table></div>
+      </div>`;
+    }
+
+    // Personal Lag Correlations
+    if (P?.lag) {
+      const b = P.lag.bedtime, h = P.lag.hardDay;
+      const pctTxt = v => v == null ? '–' : `<span class="mono font-medium" style="color:${Math.abs(v) < 2 ? 'var(--muted-foreground)' : (v > 0 ? 'var(--success)' : 'var(--warning)')}">${fmtSigned(v, 1)}%</span>`;
+      const cmpRow = (lbl, x, fn) => `<tr class="border-t border-[var(--border)]/70">
+        <td class="py-2 pr-3 font-medium">${lbl}</td>
+        <td class="py-2 pr-3 text-right mono">${fn(x.meanEarly)} <span class="text-[var(--muted-foreground)]">(n=${x.nEarly})</span></td>
+        <td class="py-2 pr-3 text-right mono">${fn(x.meanLate)} <span class="text-[var(--muted-foreground)]">(n=${x.nLate})</span></td>
+        <td class="py-2 pr-3 text-right">${pctTxt(x.diffPct)}</td>
+        <td class="py-2 text-[var(--muted-foreground)]">${esc(x.evidence || '–')}</td>
+      </tr>`;
+
+      const bedCard = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+          <h3 class="text-sm font-semibold">ผลของการเข้านอนก่อน vs หลัง ${esc(b.cutoff)}</h3>
+          <span class="text-xs text-[var(--muted-foreground)]">${esc(b.definition || '')}</span>
+        </div>
+        ${b.hrv?.diffPct != null ? `<p class="text-xs mb-3 leading-relaxed">คืนที่เข้านอน<b>ก่อน ${esc(b.cutoff)}</b> มี ${term('hrv', 'HRV')} ${b.hrv.diffPct >= 0 ? 'สูงกว่า' : 'ต่ำกว่า'}คืนนอนดึก <b class="mono">${Math.abs(b.hrv.diffPct).toFixed(1)}%</b> (${esc(b.hrv.evidence)})</p>` : ''}
+        <div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-[var(--muted-foreground)] text-left"><th class="pb-2 pr-3">ตัวชี้วัด</th><th class="pb-2 pr-3 text-right">ก่อน ${esc(b.cutoff)}</th><th class="pb-2 pr-3 text-right">หลัง ${esc(b.cutoff)}</th><th class="pb-2 pr-3 text-right">ต่าง %</th><th class="pb-2">ขนาดผล (Cohen's d)</th></tr></thead><tbody>
+          ${cmpRow(term('hrv', 'HRV (ms)'), b.hrv, v => fmtDec(v, 1))}
+          ${cmpRow(term('rhr', 'RHR (bpm)'), b.rhr, v => fmtDec(v, 1))}
+          ${cmpRow(term('deeprem', 'Deep+REM %'), b.deepRemPct, v => fmtDec(v, 1))}
+          ${cmpRow('เวลานอน (นาที)', b.sleepMin, v => fmtInt(v))}
+        </tbody></table></div>
+      </div>`;
+
+      const evRows = [...(h.events || [])].reverse().slice(0, 10).map(e => `<tr class="border-t border-[var(--border)]/70">
+        <td class="py-1.5 pr-3 mono">${shortDate(e.date)}</td>
+        <td class="py-1.5 pr-3 text-right mono">${fmtInt(e.azm)}</td>
+        <td class="py-1.5 pr-3 text-right">${e.lowestHrvPct != null ? pctTxt(e.lowestHrvPct) : '–'}</td>
+        <td class="py-1.5 pr-3">${e.recoveryNights != null ? `${e.recoveryNights} คืน` : (e.censored ? 'ยังไม่ครบ 5 คืน' : 'เกิน 5 คืน')}</td>
+        <td class="py-1.5 mono tracking-widest">${(e.curve || []).map(c => c.hrvPct == null ? '·' : (c.hrvPct >= -5 ? '▲' : '▼')).join('')}</td>
+      </tr>`).join('');
+
+      const hardCard = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 class="text-sm font-semibold">การฟื้นตัวหลังวันฝึกหนัก (AZM &gt; ${h.thresholdAzm})</h3>
+          <span class="text-xs text-[var(--muted-foreground)]">${esc(h.evidence || '')}</span>
+        </div>
+        ${h.medianRecoveryNights != null
+          ? `<p class="text-xs leading-relaxed">HRV ใช้เวลากลับสู่ ≥95% ของ baseline เฉลี่ย (median) <b class="mono">${h.medianRecoveryNights} คืน</b> จากทั้งหมด ${h.nEvents} ครั้ง</p>`
+          : `<p class="text-xs text-[var(--muted-foreground)]">ยังไม่มีเหตุการณ์ฝึกหนักเพียงพอ</p>`}
+        ${evRows ? `<div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-[var(--muted-foreground)] text-left"><th class="pb-1.5 pr-3">วัน</th><th class="pb-1.5 pr-3 text-right">AZM</th><th class="pb-1.5 pr-3 text-right">HRV ต่ำสุด</th><th class="pb-1.5 pr-3">ฟื้นตัวใน</th><th class="pb-1.5">คืน 1→5</th></tr></thead><tbody>${evRows}</tbody></table></div>` : ''}
+      </div>`;
+
+      const corrRows = (P.lag.azmHrvCorrelation || []).map(x => `<tr class="border-t border-[var(--border)]/70">
+        <td class="py-1.5 pr-3">อีก ${x.lag} คืนถัดไป</td>
+        <td class="py-1.5 pr-3 text-right mono">${x.r == null ? '–' : fmtSigned(x.r, 2)}</td>
+        <td class="py-1.5 text-right mono text-[var(--muted-foreground)]">n=${x.n}</td>
+      </tr>`).join('');
+
+      document.getElementById('lag-section').innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${bedCard}${hardCard}</div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+          <div>
+            <h4 class="text-xs font-semibold mb-2">สหสัมพันธ์ AZM วันนี้ ↔ HRV ถัดไป (Pearson r)</h4>
+            <table class="w-full text-xs"><thead><tr class="text-[var(--muted-foreground)] text-left"><th class="pb-1 pr-3">ระยะหน่วง</th><th class="pb-1 pr-3 text-right">r</th><th class="pb-1 text-right">จำนวนคู่</th></tr></thead><tbody>${corrRows}</tbody></table>
+          </div>
+          <div class="md:col-span-2 text-xs text-[var(--muted-foreground)] leading-relaxed bg-[var(--background)]/60 border border-[var(--border)] rounded-lg p-3">
+            <b class="text-[var(--foreground)]">ข้อควรระวังในการตีความ:</b> ${esc(P.lag.caveat || 'เป็นความสัมพันธ์เชิงสังเกตจากข้อมูลบุคคลเดียว ไม่สามารถสรุปเป็นเหตุและผลโดยตรงได้')}
+          </div>
+        </div>`;
+    }
+
+    // Exercises & IRN
+    const exRows = ALL_DAYS.flatMap(d => d.exercises.map(e => ({ ...e, date: d.date }))).reverse();
+    const irn = ALL_DAYS.flatMap(d => d.events.map(e => ({ ...e, date: d.date })));
+    let exHtml = '';
+    if (irn.length) {
+      exHtml += `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 mb-4" style="border-left:4px solid var(--error)">
+        <h3 class="text-sm font-semibold" style="color:var(--error)">การแจ้งเตือนจังหวะหัวใจผิดปกติ (IRN) · ${irn.length} ครั้ง</h3>
+        <ul class="mt-2 text-xs space-y-1 mono">${irn.map(e => `<li>${esc(e.date)} ${esc(e.time || '')}</li>`).join('')}</ul>
+      </div>`;
+    }
+    if (exRows.length) {
+      const mkeys = [...new Set(exRows.flatMap(r => Object.keys(r.metrics || {})))].slice(0, 4);
+      exHtml += `<details class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5">
+        <summary class="text-sm font-semibold cursor-pointer select-none flex items-center justify-between">
+          <span>บันทึกการออกกำลังกาย (Exercise Sessions)</span>
+          <span class="text-xs font-normal text-[var(--muted-foreground)] mono">${exRows.length} ครั้ง</span>
+        </summary>
+        <div class="mt-3 overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-[var(--muted-foreground)] text-left border-b border-[var(--border)]"><th class="py-2 pr-3">วันที่</th><th class="py-2 pr-3">เวลา</th><th class="py-2 pr-3">ประเภท</th><th class="py-2 pr-3 text-right">นาที</th>${mkeys.map(k => `<th class="py-2 pr-3 text-right">${esc(k)}</th>`).join('')}</tr></thead><tbody>
+          ${exRows.slice(0, 40).map(r => `<tr class="border-t border-[var(--border)]/60"><td class="py-1.5 pr-3 mono">${shortDate(r.date)}</td><td class="py-1.5 pr-3 mono">${esc(r.start || '–')}</td><td class="py-1.5 pr-3">${esc(r.type || '–')}${r.manual ? ' <span class="text-[var(--muted-foreground)]">(บันทึกเอง)</span>' : ''}</td><td class="py-1.5 pr-3 text-right mono">${fmtInt(r.durationMin)}</td>${mkeys.map(k => `<td class="py-1.5 pr-3 text-right mono">${r.metrics?.[k] != null ? fmtDec(r.metrics[k], 1) : '–'}</td>`).join('')}</tr>`).join('')}
+        </tbody></table></div>
+      </details>`;
+    }
+    document.getElementById('exercises-section').innerHTML = exHtml;
+  }
+
+  function renderLongitudinalStatic() {
+    // Multi-Horizon Table
+    const cols = [
+      ['7 วัน', HZ.short?.['7d']],
+      ['14 วัน', HZ.short?.['14d']],
+      ['30 วัน', HZ.medium?.['30d']],
+      ['90 วัน', HZ.medium?.['90d']],
+      ['ทั้งหมด', HZ.long?.allTime],
+    ].filter(c => c[1]?.metrics);
+    const hRows = [
+      ['steps', 'ก้าวเดิน/วัน', fmtInt],
+      ['sleep', 'เวลานอนหลับ', hm],
+      ['rhr', 'RHR (bpm)', v => fmtDec(v, 1)],
+      ['hrv', 'HRV (ms)', v => fmtDec(v, 1)],
+      ['azm', 'AZM/วัน (นาที)', v => fmtDec(v, 1)],
+      ['spo2', 'SpO₂ (%)', v => fmtDec(v, 1) + '%'],
+    ].filter(([id]) => H[id]);
+
+    if (cols.length && hRows.length) {
+      const body = hRows.map(([id, lbl, fn]) => `<tr class="border-t border-[var(--border)]/70">
+        <td class="py-2 pr-3 font-medium">${term(id, lbl)}</td>
+        ${cols.map(([, w]) => {
+          const m = w.metrics[id] || w.metrics[H[id]];
+          if (!m || m.mean == null) return '<td class="py-2 pr-3 text-right text-[var(--muted-foreground)]">–</td>';
+          const d = m.deltaPct != null ? ` <span class="text-[11px] text-[var(--muted-foreground)]">(${fmtSigned(m.deltaPct, 0)}%)</span>` : '';
+          return `<td class="py-2 pr-3 text-right mono">${esc(fn(m.mean))}${d}</td>`;
+        }).join('')}
+      </tr>`).join('');
+      document.getElementById('horizons-table-card').innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+          <h3 class="text-sm font-semibold">เปรียบเทียบค่าเฉลี่ยระยะสั้น · กลาง · ยาว</h3>
+          <span class="text-xs text-[var(--muted-foreground)] mono">ฐานข้อมูลรวม ${HZ.long?.allTime?.daysCovered ?? ALL_DAYS.length} วัน</span>
+        </div>
+        <div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-[var(--muted-foreground)] text-left"><th class="pb-2 pr-3">ตัวชี้วัด</th>${cols.map(([t]) => `<th class="pb-2 pr-3 text-right">${esc(t)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
+      </div>`;
+    }
+
+    // Wear Quality 90-day Strips
+    if (P?.wear) {
+      const w = P.wear, n = w.windowDays || 90;
+      const kpis = Object.entries(WEAR_UI).map(([k, [lbl, c]]) => `<div class="bg-[var(--background)]/60 border border-[var(--border)] rounded-lg p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">${esc(lbl)}</div>
+        <div class="text-xl font-bold mono mt-0.5" style="color:${COL[c]}">${w.counts?.[k] ?? 0}<span class="text-xs font-normal text-[var(--muted-foreground)]"> / ${n} วัน</span></div>
+      </div>`).join('');
+      const last90 = (P.daily || []).slice(-90);
+      const wearStrip = last90.map(p => {
+        const c = WEAR_UI[p.wear]?.[1] || 'muted';
+        return `<div class="flex-1 min-w-[4px] h-5 rounded-sm" style="background:${COL[c]};opacity:${p.wear === 'no_data' ? 0.25 : 0.85}" title="${esc(p.date + ' · ' + (WEAR_UI[p.wear]?.[0] || p.wear))}"></div>`;
+      }).join('');
+      const loadStrip = last90.map(p => {
+        const sty = (p.load === 'active' || p.load === 'hard') ? 'background:var(--primary);opacity:0.85' : p.load === 'rest' ? 'background:var(--border)' : 'border:1px dashed var(--border)';
+        const lbl = (p.load === 'active' || p.load === 'hard') ? `ออกกำลังกาย (AZM ${p.azm ?? 0})` : p.load === 'rest' ? 'วันพัก (สวมนาฬิกา)' : 'ไม่ทราบ (ไม่ได้สวม)';
+        return `<div class="flex-1 min-w-[4px] h-5 rounded-sm" style="${sty}" title="${esc(p.date + ' · ' + lbl)}"></div>`;
+      }).join('');
+
+      document.getElementById('wear-quality-card').innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 class="text-sm font-semibold">${term('wear', 'คุณภาพการสวมใส่และ Wear Guard')} (${w.from} – ${w.to})</h3>
+          <span class="text-xs font-medium mono" style="color:var(--success)">นอนครบ ${Math.round((w.fullRate || 0) * 100)}%</span>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">${kpis}</div>
+        <div class="space-y-2">
+          <div class="text-xs text-[var(--muted-foreground)]">แถบการนอน 90 วันล่าสุด</div>
+          <div class="flex gap-0.5">${wearStrip}</div>
+          <div class="text-xs text-[var(--muted-foreground)] pt-1">แถบกิจกรรม (<span style="color:var(--primary)">■ Active</span> · ■ วันพัก · ┆ ไม่ทราบ)</div>
+          <div class="flex gap-0.5">${loadStrip}</div>
+        </div>
+        ${w.missingNights?.length ? `<p class="text-xs"><b style="color:var(--warning)">คืนที่ไม่มีบันทึกการนอน:</b> ${w.missingNights.map(shortDate).join(', ')}</p>` : ''}
+        ${w.partialNights?.length ? `<p class="text-xs"><b>คืนที่สั้นผิดปกติ (&lt;${(w.minValidSleepMin || 240) / 60} ชม.):</b> ${w.partialNights.map(shortDate).join(', ')}</p>` : ''}
+        <p class="text-xs text-[var(--muted-foreground)]">${esc(w.note || '')}</p>
+      </div>`;
+    }
+
+    // All Metrics Explorer
+    const keys = Object.keys(S).filter(k => S[k]?.n > 0).sort();
+    document.getElementById('all-metrics-count').textContent = `${keys.length} ตัวชี้วัด`;
+    document.getElementById('all-metrics-body').innerHTML = `<table class="w-full text-xs"><thead><tr class="text-[var(--muted-foreground)] text-left border-b border-[var(--border)]">
+      <th class="py-2 pr-3">ตัวชี้วัด</th><th class="py-2 pr-3 text-right">วัน</th><th class="py-2 pr-3 text-right">ล่าสุด</th><th class="py-2 pr-3 text-right">เฉลี่ย 7 วัน</th><th class="py-2 pr-3 text-right">ก่อนหน้า</th><th class="py-2 pr-3">แนวโน้ม 30d</th><th class="py-2">ค่าผิดปกติ (|z|&gt;2)</th>
+    </tr></thead><tbody>${keys.map((k, i) => {
+      const s = S[k];
+      const vals = ALL_DAYS.slice(-30).map(d => metricNum(d.metrics, k));
+      const anoms = (s.anomalies || []).map(a => `<span class="inline-block px-1.5 py-0.5 rounded mr-1 mono text-[11px]" style="background:color-mix(in srgb,var(--warning) 20%,transparent);color:var(--warning)" title="z=${a.z}">${shortDate(a.date)}</span>`).join('');
+      return `<tr class="border-t border-[var(--border)]/60">
+        <td class="py-1.5 pr-3 font-medium mono text-[11px]">${esc(k)}</td>
+        <td class="py-1.5 pr-3 text-right mono">${s.n}</td>
+        <td class="py-1.5 pr-3 text-right mono">${fmtDec(s.latest, 1)}</td>
+        <td class="py-1.5 pr-3 text-right mono">${fmtDec(s.mean7, 1)}</td>
+        <td class="py-1.5 pr-3 text-right mono text-[var(--muted-foreground)]">${fmtDec(s.meanBaseline, 1)}</td>
+        <td class="py-1.5 pr-3">${sparkline(vals, C(i), 88, 20)}</td>
+        <td class="py-1.5">${anoms || '<span class="text-[var(--muted-foreground)]">–</span>'}</td>
+      </tr>`;
+    }).join('')}</tbody></table>`;
+  }
+
+  function renderGlossary() {
+    document.getElementById('glossary-table').innerHTML = `<table class="w-full text-xs"><thead><tr class="text-[var(--muted-foreground)] text-left border-b border-[var(--border)]">
+      <th class="py-2 pr-4">คำศัพท์ / ดัชนี</th><th class="py-2 pr-4">เกณฑ์อ้างอิง</th><th class="py-2">คำอธิบาย</th>
+    </tr></thead><tbody>${Object.values(GLOSS).map(([name, ref, desc]) => `<tr class="border-t border-[var(--border)]/60">
+      <td class="py-2.5 pr-4 font-semibold whitespace-nowrap">${esc(name)}</td>
+      <td class="py-2.5 pr-4 mono text-[var(--primary)] whitespace-nowrap">${esc(ref)}</td>
+      <td class="py-2.5 text-[var(--muted-foreground)] leading-relaxed">${esc(desc)}</td>
+    </tr>`).join('')}</tbody></table>`;
+  }
+
+  // ---------------- Dynamic Filter-Driven Rendering ----------------
+  function renderMonthlySection() {
+    const mDefs = [
+      ['steps', 'ก้าวเดิน/วัน', H.steps || 'steps.countSum', fmtInt],
+      ['sleep', 'เวลานอน', H.sleep || 'sleep.minutesAsleep', hm],
+      ['rhr', 'RHR (bpm)', H.rhr || 'daily-resting-heart-rate.beatsPerMinute', v => fmtDec(v, 1)],
+      ['hrv', 'HRV (ms)', H.hrv || 'daily-heart-rate-variability.averageHeartRateVariabilityMilliseconds', v => fmtDec(v, 1)],
+      ['azm', 'AZM/วัน', H.azm || 'active-zone-minutes.totalAzm', v => fmtDec(v, 1)],
+    ];
+    const btns = document.getElementById('monthly-metric-btns');
+    btns.innerHTML = mDefs.map(([id, lbl]) => {
+      const act = state.monthlyMetric === id;
+      return `<button type="button" data-mmetric="${id}" class="px-2.5 py-1.5 rounded-lg border cursor-pointer transition-colors ${act ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-medium' : 'border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${esc(lbl)}</button>`;
+    }).join('');
+
+    const curDef = mDefs.find(x => x[0] === state.monthlyMetric) || mDefs[0];
+    const getM = (m, k) => m.metrics?.[k]?.mean ?? m.metrics?.[k] ?? null;
+    document.getElementById('chart-monthly').innerHTML = renderSvgChart({
+      rows: MONTHLY,
+      labels: MONTHLY.map(m => fmtMonth(m.month)),
+      series: [{ label: curDef[1], vals: MONTHLY.map(m => getM(m, curDef[2])), color: C(0), type: state.monthlyMetric === 'steps' || state.monthlyMetric === 'azm' ? 'bar' : 'line', fmt: curDef[3] }],
+      height: 210,
+      ariaLabel: `แนวโน้มรายเดือน ${curDef[1]}`,
+    });
+
+    renderSortableTable('tbl-longitudinal', [
+      { key: 'month', label: 'เดือน', val: r => r.month, render: r => `<span class="mono font-medium">${esc(fmtMonth(r.month))}</span>` },
+      { key: 'steps', label: 'ก้าว/วัน', align: 'right', val: r => getM(r, H.steps || 'steps.countSum'), render: r => fmtInt(getM(r, H.steps || 'steps.countSum')) },
+      { key: 'sleep', label: 'นอนเฉลี่ย', align: 'right', val: r => getM(r, H.sleep || 'sleep.minutesAsleep'), render: r => hm(getM(r, H.sleep || 'sleep.minutesAsleep')) },
+      { key: 'rhr', label: 'RHR', align: 'right', val: r => getM(r, H.rhr || 'daily-resting-heart-rate.beatsPerMinute'), render: r => fmtDec(getM(r, H.rhr || 'daily-resting-heart-rate.beatsPerMinute'), 1) },
+      { key: 'hrv', label: 'HRV', align: 'right', val: r => getM(r, H.hrv || 'daily-heart-rate-variability.averageHeartRateVariabilityMilliseconds'), render: r => fmtDec(getM(r, H.hrv || 'daily-heart-rate-variability.averageHeartRateVariabilityMilliseconds'), 1) },
+      { key: 'azm', label: 'AZM/วัน', align: 'right', val: r => getM(r, H.azm || 'active-zone-minutes.totalAzm'), render: r => fmtDec(getM(r, H.azm || 'active-zone-minutes.totalAzm'), 1) },
+      { key: 'ex', label: 'ออกกำลังกาย', align: 'right', val: r => r.exerciseSessions ?? 0, render: r => `${r.exerciseSessions ?? 0} ครั้ง` },
+    ], MONTHLY);
+  }
+
+  function renderFiltered() {
+    const rows = filteredDays();
+    const labels = rows.map(d => shortDate(d.date));
+
+    // Update filter counter & active badge
+    document.getElementById('filter-count').textContent = `แสดง ${rows.length} / ${ALL_DAYS.length} วัน`;
+    const activeCount = ['range', 'wear', 'dow', 'bed', 'load'].filter(k => state[k] !== DEFAULTS[k]).length;
+    const badge = document.getElementById('filter-badge');
+    if (activeCount > 0) { badge.textContent = String(activeCount); badge.classList.remove('hidden'); }
+    else badge.classList.add('hidden');
+
+    // --- Chapter 1: Recovery Chart & Table ---
+    const hrvMean = meanOf(rows, d => d.hrv), rhrMean = meanOf(rows, d => d.rhr);
+    document.getElementById('recovery-chart-summary').textContent = `เฉลี่ย HRV ${fmtDec(hrvMean, 1)} ms · RHR ${fmtDec(rhrMean, 1)} bpm`;
+    const recSeries = [
+      { label: 'HRV (ms)', vals: rows.map(d => d.hrv), color: C(0), type: 'line', fmt: v => fmtDec(v, 1) + ' ms' },
+      { label: 'RHR (bpm)', vals: rows.map(d => d.rhr), color: C(1), type: 'line', dashed: true, axis: 'r', fmt: v => fmtDec(v, 0) + ' bpm' },
+    ];
+    if (state.ma) {
+      recSeries.push({ label: 'HRV MA7', vals: rollingMean(rows, d => d.hrv), color: C(0), type: 'line', width: 1.5, opacity: 0.45, noDots: true, hideInTip: true });
+    }
+    document.getElementById('chart-recovery').innerHTML = renderSvgChart({ rows, labels, series: recSeries, height: 230, ariaLabel: 'กราฟ HRV และ RHR รายวัน' });
+
+    renderSortableTable('tbl-recovery', [
+      { key: 'date', label: 'วันที่', render: r => `<span class="mono">${shortDate(r.date)}</span>` },
+      { key: 'readiness', label: 'ความพร้อม', align: 'right', render: r => r.readiness != null ? chip(String(r.readiness), LVL[r.readinessLevel]?.[0] || 'muted') : '–' },
+      { key: 'hrv', label: 'HRV (ms)', align: 'right', render: r => fmtDec(r.hrv, 1) },
+      { key: 'rhr', label: 'RHR (bpm)', align: 'right', render: r => fmtDec(r.rhr, 0) },
+      { key: 'spo2', label: 'SpO₂ (%)', align: 'right', render: r => r.spo2 != null ? fmtDec(r.spo2, 1) + '%' : '–' },
+      { key: 'tempDelta', label: 'อุณหภูมิผิว (Δ°C)', align: 'right', render: r => r.tempDelta != null ? fmtSigned(r.tempDelta, 2) + '°C' : '–' },
+      { key: 'wear', label: 'การสวมใส่', render: r => chip(WEAR_UI[r.wear]?.[0] || r.wear, WEAR_UI[r.wear]?.[1] || 'muted') },
+    ], rows);
+
+    // SpO2 & Skin Temp Cards
+    document.getElementById('card-spo2').innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+      <div class="flex items-baseline justify-between"><h3 class="text-sm font-semibold">${term('spo2', 'SpO₂ ขณะหลับรายวัน')}</h3><span class="text-xs text-[var(--muted-foreground)] mono">เฉลี่ย ${fmtDec(meanOf(rows, d => d.spo2), 1)}%</span></div>
+      <div class="chart-wrap w-full overflow-x-auto">${renderSvgChart({ rows, labels, series: [{ label: 'SpO₂ %', vals: rows.map(d => d.spo2), color: C(2), type: 'line', fmt: v => fmtDec(v, 1) + '%' }], goal: { val: 95, label: 'เกณฑ์ปกติ 95%' }, height: 175 })}</div>
+    </div>`;
+
+    const temp7 = S[H.temp_delta]?.mean7;
+    document.getElementById('card-temp').innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+      <div class="flex items-baseline justify-between"><h3 class="text-sm font-semibold">${term('temp_delta', 'อุณหภูมิผิวขณะหลับ (Δ°C)')}</h3><span class="text-xs text-[var(--muted-foreground)] mono">7d เฉลี่ย ${temp7 != null ? fmtSigned(temp7, 2) + '°C' : '–'}</span></div>
+      <div class="chart-wrap w-full overflow-x-auto">${renderSvgChart({ rows, labels, series: [{ label: 'Δ อุณหภูมิ (°C)', vals: rows.map(d => d.tempDelta), color: C(3), type: 'bar', fmt: v => fmtSigned(v, 2) + '°C' }], height: 175 })}</div>
+      ${temp7 != null ? rangeBar(temp7, BANDS.temp) : ''}
+    </div>`;
+
+    // --- Chapter 2: Sleep Stages, Deep+REM, Debt & Table ---
+    document.getElementById('sleep-chart-summary').textContent = `เฉลี่ยนอนหลับ ${hm(meanOf(rows, d => d.sleepMin))} · Deep+REM ${fmtDec(meanOf(rows, d => d.deepRemPct), 1)}%`;
+    document.getElementById('chart-sleep-stages').innerHTML = renderSvgChart({
+      rows, labels, stacked: true, height: 220,
+      goal: { val: 420, label: 'เป้า 7 ชม. (420 น.)' },
+      series: [
+        { label: 'Deep', vals: rows.map(d => d.deep), color: C(0), type: 'bar', fmt: hm },
+        { label: 'REM', vals: rows.map(d => d.rem), color: C(1), type: 'bar', fmt: hm },
+        { label: 'Light', vals: rows.map(d => d.light), color: C(2), type: 'bar', fmt: hm },
+        { label: 'Awake', vals: rows.map(d => d.awake), color: C(4), type: 'bar', fmt: hm },
+      ],
+      ariaLabel: 'กราฟแท่งซ้อนระยะการนอน',
+    });
+
+    document.getElementById('chart-deeprem-wrap').innerHTML = `<div class="space-y-1">
+      <div class="text-xs font-semibold">Deep + REM % รายคืน</div>
+      <div class="chart-wrap w-full overflow-x-auto">${renderSvgChart({ rows, labels, series: [{ label: 'Deep+REM %', vals: rows.map(d => d.deepRemPct), color: C(0), type: 'line', fmt: v => fmtDec(v, 1) + '%' }], goal: { val: 40, label: '40%' }, height: 165 })}</div>
+    </div>`;
+
+    document.getElementById('chart-debt-wrap').innerHTML = `<div class="space-y-1">
+      <div class="text-xs font-semibold">หนี้การนอนสะสม (หน้าต่าง 7 คืน)</div>
+      <div class="chart-wrap w-full overflow-x-auto">${renderSvgChart({ rows, labels, series: [{ label: 'หนี้นอน (นาที)', vals: rows.map(d => d.sleepDebtMin), color: C(3), type: 'line', fmt: hm }], height: 165 })}</div>
+    </div>`;
+
+    renderSortableTable('tbl-sleep', [
+      { key: 'date', label: 'วันที่', render: r => `<span class="mono">${shortDate(r.date)}</span>` },
+      { key: 'sleepMin', label: 'เวลานอน', align: 'right', render: r => hm(r.sleepMin) },
+      { key: 'deep', label: 'Deep', align: 'right', render: r => hm(r.deep) },
+      { key: 'rem', label: 'REM', align: 'right', render: r => hm(r.rem) },
+      { key: 'deepRemPct', label: 'Deep+REM %', align: 'right', render: r => r.deepRemPct != null ? fmtDec(r.deepRemPct, 1) + '%' : '–' },
+      { key: 'eff', label: 'ประสิทธิภาพ', align: 'right', render: r => r.eff != null ? fmtDec(r.eff, 0) + '%' : '–' },
+      { key: 'bedtime', label: 'เข้านอน', align: 'right', render: r => clockFrom18(r.bedtime) },
+      { key: 'wear', label: 'สถานะ', render: r => chip(WEAR_UI[r.wear]?.[0] || r.wear, WEAR_UI[r.wear]?.[1] || 'muted') },
+    ], rows);
+
+    // --- Chapter 3: ACWR, AZM/Steps Charts & Table ---
+    document.getElementById('card-acwr-chart').innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+      <div class="flex items-baseline justify-between"><h3 class="text-sm font-semibold">${term('acwr', 'ACWR รายวัน (แถบเขียว = โซนสมดุล 0.8–1.3)')}</h3></div>
+      <div class="chart-wrap w-full overflow-x-auto">${renderSvgChart({ rows, labels, series: [{ label: 'ACWR', vals: rows.map(d => d.acwr), color: C(2), type: 'line', fmt: v => fmtDec(v, 2) }], band: { lo: 0.8, hi: 1.3 }, goal: { val: 1.5, label: 'เฝ้าระวัง 1.5', color: 'var(--warning)' }, height: 195 })}</div>
+    </div>`;
+
+    document.getElementById('card-azm-steps-chart').innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+      <div class="flex items-baseline justify-between"><h3 class="text-sm font-semibold">ก้าวเดิน (แท่ง) และ AZM (เส้นประ)</h3><span class="text-xs text-[var(--muted-foreground)] mono">เฉลี่ย ${fmtInt(meanOf(rows, d => d.steps))} ก้าว</span></div>
+      <div class="chart-wrap w-full overflow-x-auto">${renderSvgChart({ rows, labels, series: [
+        { label: 'ก้าวเดิน', vals: rows.map(d => d.steps), color: C(0), type: 'bar', fmt: fmtInt },
+        { label: 'AZM (นาที)', vals: rows.map(d => d.azm), color: C(1), type: 'line', dashed: true, axis: 'r', fmt: v => fmtInt(v) + ' น.' },
+      ], goal: { val: A.goals?.stepsGoal || 8000, label: 'เป้า 8,000 ก้าว' }, height: 195 })}</div>
+    </div>`;
+
+    const loadLabel = l => ({ hard: 'วันหนัก', active: 'Active', rest: 'วันพัก', missing: 'ไม่มีข้อมูล' }[l] || l);
+    const loadCol = l => ({ hard: 'warn', active: 'info', rest: 'muted', missing: 'bad' }[l] || 'muted');
+    renderSortableTable('tbl-load', [
+      { key: 'date', label: 'วันที่', render: r => `<span class="mono">${shortDate(r.date)}</span>` },
+      { key: 'steps', label: 'ก้าวเดิน', align: 'right', render: r => fmtInt(r.steps) },
+      { key: 'azm', label: 'AZM (นาที)', align: 'right', render: r => fmtInt(r.azm) },
+      { key: 'acwr', label: 'ACWR', align: 'right', render: r => fmtDec(r.acwr, 2) },
+      { key: 'calories', label: 'แคลอรี', align: 'right', render: r => fmtInt(r.calories) },
+      { key: 'load', label: 'ระดับโหลด', render: r => chip(loadLabel(r.load), loadCol(r.load)) },
+    ], rows);
+
+    renderMonthlySection();
+  }
+
+  // ---------------- Easy Summary Mode Renderer ----------------
+  function renderEasySummary() {
+    const PS = P?.plainSummary || null;
+    const r = P?.readiness?.latest || null;
+    const toneMap = { good: 'good', warn: 'warn', bad: 'bad', info: 'info' };
+    const tone = toneMap[PS?.tone] || (r ? (LVL[r.level]?.[0] || 'info') : 'info');
+    const icKey = tone === 'bad' ? 'alert' : tone;
+    const statusLabel = PS?.statusLabel || (r ? r.label : 'สรุปสุขภาพ 7 วันล่าสุด');
+    const headline = INS.easySummary || PS?.headline || 'ภาพรวมสุขภาพประจำวันจากนาฬิกา Fitbit Air ของคุณ';
+    const subSummary = (INS.easySummary && PS?.headline && INS.easySummary !== PS.headline) ? PS.headline : '';
+    const lastDate = ALL_DAYS.length ? ALL_DAYS[ALL_DAYS.length - 1].date : '';
+    if (lastDate) {
+      document.getElementById('easy-date-note').textContent = `ข้อมูลล่าสุดถึงวันที่ ${shortDate(lastDate)}`;
+    }
+
+    const bullets = Array.isArray(INS.easyBullets) && INS.easyBullets.length
+      ? `<ul class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-[var(--border)]/80">
+          ${INS.easyBullets.slice(0, 3).map(b => `<li class="flex items-start gap-2 text-xs leading-relaxed text-[var(--foreground)] bg-[var(--background)]/60 border border-[var(--border)]/70 rounded-lg p-2.5">
+            <span class="shrink-0 mt-0.5 text-[var(--primary)]">${ICONS.good}</span>
+            <span>${esc(b)}</span>
+          </li>`).join('')}
+        </ul>`
+      : '';
+
+    const cautions = PS?.cautions || [];
+    const cautionsHtml = cautions.length
+      ? `<div class="space-y-1.5 pt-2">
+          ${cautions.map(c => `<div class="flex items-start gap-2 text-xs rounded-lg px-3 py-2 border border-[var(--border)] bg-[var(--background)]/70">
+            <span class="shrink-0 mt-0.5" style="color:var(--warning)">${ICONS.warn}</span>
+            <span class="text-[var(--muted-foreground)] leading-relaxed">${esc(c)}</span>
+          </div>`).join('')}
+        </div>`
+      : '';
+
+    document.getElementById('easy-hero').innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-3" style="border-left:5px solid ${COL[tone]}">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold" style="background:color-mix(in srgb, ${COL[tone]} 15%, transparent);color:${COL[tone]}">
+          ${ICONS[icKey] || ICONS.info}
+          <span>${esc(statusLabel)}</span>
+        </div>
+        ${r ? `<span class="text-xs text-[var(--muted-foreground)] mono">คะแนนความพร้อม ${r.score}/100 · ${shortDate(r.date)}</span>` : ''}
+      </div>
+      <h2 class="text-xl sm:text-2xl font-bold leading-snug balance-heading">${esc(headline)}</h2>
+      ${subSummary ? `<p class="text-sm text-[var(--muted-foreground)] leading-relaxed">${esc(subSummary)}</p>` : ''}
+      ${bullets}
+      ${cautionsHtml}
+    </div>`;
+
+    // 3 Action Cards
+    const ACTION_ICONS = {
+      exercise: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
+      steps: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M10 22v-6l-2-3v-4h8v4l-2 3v6"/></svg>',
+      bedtime: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    };
+    const actions = PS?.actions || [];
+    const actionsWrap = document.getElementById('easy-actions-wrap');
+    if (!actions.length) {
+      actionsWrap.classList.add('hidden');
+    } else {
+      actionsWrap.classList.remove('hidden');
+      document.getElementById('easy-actions').innerHTML = actions.map(a => `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-[var(--primary)]/12 border border-[var(--primary)]/25 text-[var(--primary)] flex items-center justify-center shrink-0">
+          ${ACTION_ICONS[a.id] || ACTION_ICONS.exercise}
+        </div>
+        <div class="min-w-0 space-y-1">
+          <div class="text-xs font-medium text-[var(--muted-foreground)]">${esc(a.label)}</div>
+          <div class="text-base font-bold mono">${esc(a.value)}</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(a.hint)}</p>
+        </div>
+      </div>`).join('');
+    }
+
+    // 3 Health Pillars (with graceful fallback when P is absent)
+    const sl7 = S[H.sleep]?.mean7;
+    const st7 = S[H.steps]?.mean7;
+    const rhr7 = S[H.rhr]?.mean7;
+    const pillars = PS?.pillars || [
+      {
+        id: 'body',
+        title: 'สภาพร่างกายวันนี้',
+        value: rhr7 != null ? `${Math.round(rhr7)} ครั้ง/นาที` : 'รอข้อมูล',
+        badge: rhr7 != null && rhr7 <= 80 ? 'ปกติ' : 'ติดตามผล',
+        tone: rhr7 != null && rhr7 <= 80 ? 'good' : 'info',
+        detail: 'พิจารณาจากชีพจรขณะพักเฉลี่ยในรอบ 7 วันล่าสุด',
+      },
+      {
+        id: 'sleep',
+        title: 'การนอนหลับ 7 คืนล่าสุด',
+        value: sl7 != null ? `${hm(sl7)}/คืน` : 'ไม่มีบันทึก',
+        badge: sl7 != null ? (sl7 >= 420 ? 'นอนเพียงพอ' : 'ต่ำกว่า 7 ชม.') : 'รอข้อมูล',
+        tone: sl7 != null ? (sl7 >= 420 ? 'good' : 'warn') : 'info',
+        detail: 'เป้าหมายการนอนหลับของผู้ใหญ่ควรอยู่ที่ประมาณ 7 ชั่วโมงต่อคืน',
+      },
+      {
+        id: 'activity',
+        title: 'การขยับร่างกาย',
+        value: st7 != null ? `${fmtInt(st7)} ก้าว/วัน` : 'รอข้อมูล',
+        badge: st7 != null ? (st7 >= 8000 ? 'ถึงเป้า' : 'ขยับเพิ่มได้') : 'รอข้อมูล',
+        tone: st7 != null ? (st7 >= 8000 ? 'good' : 'info') : 'info',
+        detail: 'เป้าหมายก้าวเดินทั่วไปอยู่ที่ประมาณ 8,000 ก้าวต่อวัน',
+      },
+    ];
+    document.getElementById('easy-pillars').innerHTML = pillars.map(pil => {
+      const pTone = toneMap[pil.tone] || 'info';
+      const pIc = pTone === 'bad' ? 'alert' : pTone;
+      return `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-col justify-between space-y-3">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">${esc(pil.title)}</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium" style="background:color-mix(in srgb, ${COL[pTone]} 15%, transparent);color:${COL[pTone]}">${ICONS[pIc] || ICONS.info}<span>${esc(pil.badge)}</span></span>
+          </div>
+          <div class="text-2xl font-bold mono">${esc(pil.value)}</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(pil.detail)}</p>
+        </div>
+      </div>`;
+    }).join('');
+
+    // Practical Recommendations
+    const defaultRecs = [];
+    if (PS?.actions?.length) {
+      defaultRecs.push(`${PS.actions[0].label}: ${PS.actions[0].value}`);
+      defaultRecs.push(`${PS.actions[2].label}: ${PS.actions[2].value} — ${PS.actions[2].hint}`);
+      defaultRecs.push(`${PS.actions[1].label}: ${PS.actions[1].value} เพื่อรักษาระดับการขยับตัวรายวัน`);
+    } else {
+      defaultRecs.push('ใส่นาฬิกาเข้านอนต่อเนื่องทุกคืนเพื่อให้ระบบประเมินการฟื้นตัวได้แม่นยำ');
+      defaultRecs.push('ตั้งเป้านอนหลับให้ได้ประมาณ 7 ชั่วโมงต่อคืนและขยับร่างกายสม่ำเสมอ');
+    }
+    const recList = (INS.recommendations && INS.recommendations.length) ? INS.recommendations : defaultRecs;
+    document.getElementById('easy-recs').innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 h-full space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold">ข้อแนะนำที่นำไปปรับใช้ได้ทันที</h3>
+        <span class="text-xs text-[var(--muted-foreground)]">${INS.recommendations?.length ? 'วิเคราะห์เฉพาะบุคคล' : 'คำแนะนำอัตโนมัติ'}</span>
+      </div>
+      <ol class="space-y-2.5 text-sm leading-relaxed">
+        ${recList.slice(0, 5).map((rec, i) => `<li class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-[var(--primary)]/15 text-[var(--primary)] text-xs font-bold mono flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+          <span class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">${esc(rec)}</span>
+        </li>`).join('')}
+      </ol>
+    </div>`;
+
+    // Simple Goals Panel
+    const g = A.goals || {}, easyGoals = [];
+    if (sl7 != null) easyGoals.push(['นอนหลับเฉลี่ย (เป้า 7 ชม./คืน)', Math.min(1, sl7 / 420), hm(sl7)]);
+    if (g.azmLast7 != null) easyGoals.push([`เวลาออกแรงสัปดาห์นี้ (เป้า ${g.azmGoal || 150} นาที)`, Math.min(1, g.azmLast7 / (g.azmGoal || 150)), `${Math.round(g.azmLast7)}/${g.azmGoal || 150} นาที`]);
+    if (st7 != null) easyGoals.push(['ก้าวเดินเฉลี่ยต่อวัน (เป้า 8,000 ก้าว)', Math.min(1, st7 / 8000), `${fmtInt(st7)} ก้าว`]);
+    if (P?.wear?.fullRate != null) easyGoals.push(['ความสม่ำเสมอการใส่นาฬิกานอน', P.wear.fullRate, `${Math.round(P.wear.fullRate * 100)}%`]);
+    document.getElementById('easy-goals').innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 h-full flex flex-col justify-between space-y-3">
+      <div class="space-y-3.5">
+        <h3 class="text-sm font-semibold">ความคืบหน้าเป้าหมายหลัก</h3>
+        ${easyGoals.length ? easyGoals.map(([t, p, v]) => `<div>
+          <div class="flex justify-between gap-2 text-xs mb-1.5"><span class="text-[var(--foreground)]">${esc(t)}</span><span class="mono font-medium text-[var(--muted-foreground)]">${esc(v)}</span></div>
+          <div class="h-2 rounded-full bg-[var(--border)] overflow-hidden"><div class="h-full rounded-full" style="width:${Math.min(100, Math.round(p * 100))}%;background:${p >= 1 ? 'var(--success)' : 'var(--primary)'}"></div></div>
+        </div>`).join('') : '<p class="text-xs text-[var(--muted-foreground)]">ยังไม่มีข้อมูลเป้าหมาย</p>'}
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)] pt-3 border-t border-[var(--border)]">สีเขียว = ทำได้ถึงเป้าหมายแล้ว · สีหลัก = กำลังสะสม</p>
+    </div>`;
+  }
+
+  function applyViewMode(scrollToTop = false) {
+    const isEasy = state.mode !== 'deep';
+    document.getElementById('sec-easy').classList.toggle('hidden', !isEasy);
+    document.getElementById('deep-view').classList.toggle('hidden', isEasy);
+    document.getElementById('deep-jump-nav').classList.toggle('hidden', isEasy);
+    document.getElementById('toggle-filters-btn').classList.toggle('hidden', isEasy);
+    if (isEasy) {
+      document.getElementById('filter-bar').classList.add('hidden');
+      document.getElementById('toggle-filters-btn').setAttribute('aria-expanded', 'false');
+    }
+    document.querySelectorAll('button[data-mode]').forEach(btn => {
+      const active = btn.getAttribute('data-mode') === (isEasy ? 'easy' : 'deep');
+      btn.setAttribute('aria-pressed', String(active));
+      btn.classList.toggle('text-[var(--muted-foreground)]', !active);
+    });
+    if (!isEasy) {
+      renderFiltered();
+    }
+    if (scrollToTop) {
+      window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+  }
+
+  // ---------------- Event Wiring ----------------
+  function syncFilterControls() {
+    document.getElementById('f-range').value = state.range;
+    document.getElementById('f-wear').value = state.wear;
+    document.getElementById('f-dow').value = state.dow;
+    document.getElementById('f-bed').value = state.bed;
+    document.getElementById('f-load').value = state.load;
+    document.getElementById('f-ma').checked = state.ma;
+  }
+
+  const filterBar = document.getElementById('filter-bar');
+  const toggleBtn = document.getElementById('toggle-filters-btn');
+  toggleBtn.addEventListener('click', () => {
+    const open = filterBar.classList.toggle('hidden') === false;
+    toggleBtn.setAttribute('aria-expanded', String(open));
+  });
+
+  ['f-range', 'f-wear', 'f-dow', 'f-bed', 'f-load', 'f-ma'].forEach(id => {
+    document.getElementById(id).addEventListener('change', () => {
+      state = validateState({
+        ...state,
+        range: document.getElementById('f-range').value,
+        wear: document.getElementById('f-wear').value,
+        dow: document.getElementById('f-dow').value,
+        bed: document.getElementById('f-bed').value,
+        load: document.getElementById('f-load').value,
+        ma: document.getElementById('f-ma').checked,
+      });
+      saveState(state);
+      renderFiltered();
+    });
+  });
+
+  document.getElementById('f-reset').addEventListener('click', () => {
+    state = { ...DEFAULTS };
+    saveState(state);
+    syncFilterControls();
+    renderFiltered();
+  });
+
+  // Delegated clicks: sortable tables & monthly metric switcher
+  document.addEventListener('click', e => {
+    const sortBtn = e.target.closest('button.sort-btn');
+    if (sortBtn) {
+      const tbl = sortBtn.getAttribute('data-table');
+      const col = sortBtn.getAttribute('data-col');
+      const cur = sortState[tbl] || { col, dir: 'desc' };
+      sortState[tbl] = { col, dir: cur.col === col && cur.dir === 'desc' ? 'asc' : 'desc' };
+      renderFiltered();
+      return;
+    }
+    const mBtn = e.target.closest('button[data-mmetric]');
+    if (mBtn) {
+      state.monthlyMetric = mBtn.getAttribute('data-mmetric');
+      saveState(state);
+      renderMonthlySection();
+      return;
+    }
+    const modeBtn = e.target.closest('button[data-mode], button[data-switch-mode]');
+    if (modeBtn) {
+      const nextMode = modeBtn.getAttribute('data-mode') || modeBtn.getAttribute('data-switch-mode');
+      if (nextMode === 'easy' || nextMode === 'deep') {
+        const scrollUp = Boolean(modeBtn.getAttribute('data-switch-mode'));
+        state = validateState({ ...state, mode: nextMode });
+        saveState(state);
+        applyViewMode(scrollUp);
+      }
+    }
+  });
+
+  // Delegated SVG crosshair hover tooltip
+  document.addEventListener('mousemove', e => {
+    const col = e.target.closest('.hover-col');
+    const wrap = e.target.closest('.chart-wrap');
+    if (!wrap) return;
+    const tip = wrap.querySelector('.chart-tip');
+    const line = wrap.querySelector('.chart-crosshair');
+    if (!tip) return;
+    if (!col) { tip.hidden = true; if (line) line.style.opacity = 0; return; }
+    if (line) { const x = col.getAttribute('data-x'); line.setAttribute('x1', x); line.setAttribute('x2', x); line.style.opacity = 0.7; }
+    tip.innerHTML = col.getAttribute('data-tip');
+    tip.hidden = false;
+    const rect = wrap.getBoundingClientRect();
+    const left = Math.min(rect.width - tip.offsetWidth - 8, Math.max(8, e.clientX - rect.left + 12));
+    const top = Math.max(8, e.clientY - rect.top - tip.offsetHeight - 8);
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  });
+  document.addEventListener('mouseout', e => {
+    const wrap = e.target.closest('.chart-wrap');
+    if (wrap && !wrap.contains(e.relatedTarget)) {
+      const tip = wrap.querySelector('.chart-tip');
+      const line = wrap.querySelector('.chart-crosshair');
+      if (tip) tip.hidden = true;
+      if (line) line.style.opacity = 0;
+    }
+  });
+
+  // Scroll-spy for top jump nav
+  const navLinks = [...document.querySelectorAll('.nav-pill[data-sec]')];
+  const sections = navLinks.map(a => document.getElementById(a.dataset.sec)).filter(Boolean);
+  if ('IntersectionObserver' in window && sections.length) {
+    const io = new IntersectionObserver(entries => {
+      for (const en of entries) {
+        if (en.isIntersecting) {
+          navLinks.forEach(a => a.setAttribute('aria-current', a.dataset.sec === en.target.id ? 'true' : 'false'));
+        }
+      }
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(s => io.observe(s));
+    navLinks[0]?.setAttribute('aria-current', 'true');
+  }
+
+  // ---------------- Boot ----------------
+  syncFilterControls();
+  renderHeader();
+  renderEasySummary();
+  renderOverview();
+  renderTodayPlan();
+  renderReadinessStatic();
+  renderSleepStatic();
+  renderLoadAndLagStatic();
+  renderExerciseIntel();
+  renderLongitudinalStatic();
+  renderGlossary();
+  renderFiltered();
+  applyViewMode(false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary { list-style: none; }
+  .chev { transition: transform 180ms ease; }
+  details[open] > summary .chev { transform: rotate(90deg); }
+  @media (prefers-reduced-motion: reduce) {
+    .chev { transition: none; }
+  }
+  .term { border-bottom: 1px dotted var(--muted-foreground); cursor: help; position: relative; }
+  .term::after { content: attr(data-tip); display: none; position: absolute; left: 0; top: 100%; z-index: 50; width: max-content; max-width: 230px; margin-top: 4px; padding: 6px 8px; border-radius: 6px; font-size: 12px; line-height: 1.45; font-weight: 400; white-space: normal; text-align: left; color: var(--foreground); background: var(--card); border: 1px solid var(--card-border); box-shadow: 0 4px 12px rgb(0 0 0 / .22); }
+  .term:hover::after, .term:focus::after { display: block; }
+</style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+<script id="data" type="application/json">__DATA__</script>
+<div class="py-2 space-y-2.5 min-w-0">
+  <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+    <span class="font-medium text-[var(--foreground)]">Fitbit Air · สรุปสุขภาพแบบเข้าใจง่าย</span>
+    <span id="range" class="tabular-nums"></span>
+  </div>
+  <div id="hero" class="space-y-1.5"></div>
+  <div id="actions" class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-[var(--card-border)]"></div>
+  <div id="core-kpis" class="grid grid-cols-3 gap-3 pt-2 border-t border-[var(--card-border)]"></div>
+  <details id="tech-details" class="pt-1.5 border-t border-[var(--card-border)]">
+    <summary class="inline-flex items-center gap-1.5 min-h-[36px] text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer select-none">
+      <svg class="chev shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+      <span>ดูค่าเทคนิคและกราฟ 14 วัน (HRV · โหลดฝึก · ออกซิเจนหลับ)</span>
+    </summary>
+    <div id="tech-body" class="pt-2.5 space-y-2.5"></div>
+  </details>
+</div>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const A = D.analysis || {}, H = A.highlights || {}, S = A.stats || {}, days = D.days || [], P = D.personal || null;
+const INS = D.insights || {};
+const PS = P?.plainSummary || null;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm = m => m == null ? '–' : `${Math.floor(m / 60)} ชม. ${Math.round(m % 60)} น.`;
+const COL = {good: 'var(--success)', warn: 'var(--warning)', bad: 'var(--error)', info: 'var(--primary)', muted: 'var(--muted-foreground)'};
+const IC = {
+  good: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+  warn: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  bad: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+  info: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+};
+const GLOSS = {
+  azm: 'AZM (Active Zone Minutes) = นาทีที่ออกแรงจนหัวใจเต้นเร็วในโซนเผาผลาญไขมัน/คาร์ดิโอ/พีค เป้า WHO ≥150 นาที/สัปดาห์',
+  hrv: 'HRV (ความแปรปรวนจังหวะหัวใจตอนหลับ) = ยิ่งสูงเทียบกับค่าปกติของตัวเองยิ่งสะท้อนการฟื้นตัวดี',
+  rhr: 'ชีพจรขณะพัก (RHR) = ผู้ใหญ่ทั่วไป 60–100 ครั้ง/นาที หากต่ำลงหรือนิ่ง = ฟื้นตัวดี',
+  spo2: 'SpO₂ = ความอิ่มตัวออกซิเจนในเลือดตอนหลับ ปกติ ≥95% (ไม่ใช่การวินิจฉัยทางการแพทย์)',
+  sleep: 'เวลานอนหลับจริง (ไม่รวมช่วงตื่นระหว่างคืน) เป้าหมาย ≥7 ชม./คืน',
+  steps: 'ก้าวเดินเฉลี่ยต่อวัน เป้าหมายทั่วไป ≥8,000 ก้าว',
+  readiness: 'คะแนนความพร้อม 0–100 เทียบกับค่าปกติ 30 วันของคุณ (≥60 พร้อมออกแรงหนัก; <40 ควรพักฟื้น)',
+  acwr: 'ACWR = อัตราส่วนความหนัก 7 วันเทียบ 28 วัน; 0.8–1.3 สมดุล, >1.5 พุ่งเร็วเกินไป',
+  debt: 'เวลาที่ยังนอนไม่พอสะสมใน 7 คืนล่าสุดที่มีบันทึก (เทียบเป้า 7 ชม./คืน)',
+  wear: 'คืนที่ไม่มีบันทึกการนอน = ไม่ได้ใส่นาฬิกาหรือซิงก์ไม่ครบ ระบบตัดออกไม่นับว่านอน 0 ชม.',
+};
+const term = (id, text) => GLOSS[id] ? `<span class="term" tabindex="0" data-tip="${esc(GLOSS[id])}">${esc(text)}</span>` : esc(text);
+const BANDS = {
+  rhr: [40, 100, [[40, 60, 'info', 'ฟิตมาก'], [60, 80, 'good', 'ปกติ'], [80, 100.01, 'warn', 'ค่อนข้างสูง']]],
+  spo2: [85, 100, [[85, 90, 'bad', 'ต่ำ'], [90, 95, 'warn', 'เฝ้าระวัง'], [95, 100.01, 'good', 'ปกติ']]],
+  azm: [0, 300, [[0, 60, 'bad', 'น้อย'], [60, 150, 'warn', 'ต่ำกว่าเป้า'], [150, 300.01, 'good', 'ถึงเป้าสัปดาห์']]],
+  sleep: [240, 540, [[240, 360, 'bad', 'น้อย (<6 ชม.)'], [360, 420, 'warn', 'เกือบถึงเป้า'], [420, 540.01, 'good', 'นอนพอดี (≥7 ชม.)']]],
+  steps: [0, 12000, [[0, 4000, 'bad', 'ขยับน้อย'], [4000, 8000, 'warn', 'ใกล้เป้า'], [8000, 12000.01, 'good', 'ถึงเป้า']]],
+  readiness: [0, 100, [[0, 40, 'bad', 'ควรพักฟื้น'], [40, 60, 'warn', 'ปานกลาง'], [60, 100.01, 'good', 'พร้อมดี']]],
+};
+function statusBand(value, spec) {
+  if (value == null || !spec) return null;
+  const [lo, , bands] = spec;
+  return bands.find(([a, b]) => value >= a && value < b) || (value < lo ? bands[0] : bands[bands.length - 1]);
+}
+function rangeBar(value, spec) {
+  if (value == null || !spec) return '';
+  const [lo, hi, bands] = spec, pct = v => Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100));
+  const seg = bands.map(([a, b, c, l]) => `<div title="${esc(l)}" style="width:${pct(b) - pct(a)}%;background:${COL[c]};opacity:.55"></div>`).join('');
+  const cur = statusBand(value, spec);
+  return `<div class="relative h-2.5 mt-1"><div class="flex h-1.5 mt-0.5 rounded-full overflow-hidden">${seg}</div><div class="absolute top-0 w-0.5 h-2.5" style="left:calc(${pct(value)}% - 1px);background:var(--foreground)"></div></div><div class="text-xs" style="color:${COL[cur[2]]}">${esc(cur[3])}</div>`;
+}
+function spark(k, color) {
+  const vals = days.map(d => typeof d.metrics?.[k] === 'number' ? d.metrics[k] : null).slice(-14);
+  const pts = vals.map((v, i) => [i, v]).filter(p => p[1] != null); if (pts.length < 2) return '';
+  const ys = pts.map(p => p[1]), lo = Math.min(...ys), sp = (Math.max(...ys) - lo) || 1, w = 104, h = 22;
+  const d = pts.map((p, j) => `${j ? 'L' : 'M'}${(p[0] / (vals.length - 1) * (w - 2) + 1).toFixed(1)},${(h - 2 - (p[1] - lo) / sp * (h - 4)).toFixed(1)}`).join('');
+  return `<svg width="${w}" height="${h}" aria-hidden="true"><path d="${d}" fill="none" style="stroke:${color}" stroke-width="1.5"/></svg>`;
+}
+function deltaChip(dp, lowerBetter) {
+  if (dp == null) return '';
+  const up = dp >= 0, good = lowerBetter ? !up : up;
+  const c = Math.abs(dp) < 3 ? 'var(--muted-foreground)' : (good ? 'var(--success)' : 'var(--warning)');
+  return `<span class="text-xs tabular-nums" style="color:${c}">${up ? '▲' : '▼'}${Math.abs(dp).toFixed(0)}%</span>`;
+}
+
+if (days.length) {
+  document.getElementById('range').textContent = `${D.meta?.start || days[0].date} – ${days[days.length - 1].date}`;
+}
+
+// 1. Plain Hero Takeaway
+(function renderHero() {
+  const r = P?.readiness?.latest;
+  const LV = {ready: 'good', moderate: 'warn', recover: 'bad'};
+  const tone = PS?.tone || (r ? LV[r.level] : 'info') || 'info';
+  const badgeText = PS?.statusLabel || (r ? r.label : 'สรุป 7 วันล่าสุด');
+  const headline = INS.easySummary || PS?.headline || INS.summary || (r ? r.advice : 'ภาพรวมข้อมูลสุขภาพจากนาฬิกา Fitbit Air ของคุณ');
+  const scoreHtml = r ? `<span class="text-xs font-semibold tabular-nums text-[var(--muted-foreground)]">(${term('readiness', `ความพร้อม ${r.score}/100`)})</span>` : '';
+  const parts = [
+    `<div class="flex flex-wrap items-center gap-2">
+      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold" style="background:color-mix(in srgb, ${COL[tone]} 15%, transparent);color:${COL[tone]}">${IC[tone] || IC.info}<span>${esc(badgeText)}</span></span>
+      ${scoreHtml}
+    </div>`,
+    `<p class="text-sm font-medium leading-snug text-[var(--foreground)]">${esc(headline)}</p>`
+  ];
+  const miss = (P?.wear?.missingNights || []).filter(d => !days.length || d >= days[Math.max(0, days.length - 7)].date);
+  if (miss.length) {
+    parts.push(`<div class="flex items-center gap-1.5 text-xs" style="color:var(--warning)">${IC.warn}<span>${term('wear', `ไม่มีบันทึกการนอน ${miss.length} คืน`)} (${miss.map(d => +d.slice(8) + '/' + +d.slice(5, 7)).join(', ')}) — ระบบตัดออกไม่นับว่านอน 0 ชม.</span></div>`);
+  }
+  document.getElementById('hero').innerHTML = parts.join('');
+})();
+
+// 2. Today's Action Strip (3 plain items)
+(function renderActions() {
+  const acts = PS?.actions;
+  const plan = P?.todayPlan;
+  const el = document.getElementById('actions');
+  let items = [];
+  if (Array.isArray(acts) && acts.length) {
+    items = acts.map(a => [a.label, a.value]);
+  } else if (plan) {
+    const [lo, hi] = plan.targetAzmRange || [0, 0];
+    items = [
+      ['การออกแรงวันนี้', `${plan.intensity || 'ตามปกติ'} (${lo}–${hi} น.)`],
+      ['เป้าหมายก้าวเดิน', `${Number(plan.targetSteps || 8000).toLocaleString('th-TH')} ก้าว`],
+      ['เวลาเข้านอนคืนนี้', `ก่อน ${plan.targetBedtime || '23:30'} น.`],
+    ];
+  }
+  if (!items.length) { el.classList.add('hidden'); return; }
+  el.innerHTML = items.map(([lbl, val]) =>
+    `<div class="rounded-lg border border-[var(--card-border)] px-2.5 py-1.5 min-w-0">
+      <div class="text-xs text-[var(--muted-foreground)] truncate">${esc(lbl)}</div>
+      <div class="text-xs font-semibold tabular-nums mt-0.5 truncate">${esc(val)}</div>
+    </div>`
+  ).join('');
+})();
+
+// 3. Three Everyday Metrics (Sleep, Steps, Resting HR)
+(function renderCoreKpis() {
+  const coreDefs = [
+    ['sleep', 'การนอน/คืน', hm, false],
+    ['steps', 'ก้าวเดิน/วัน', v => Math.round(v).toLocaleString('th-TH'), false],
+    ['rhr', 'ชีพจรพัก', v => v.toFixed(0) + ' ครั้ง/น.', true],
+  ];
+  const cards = coreDefs.filter(([id]) => H[id] && S[H[id]]?.mean7 != null).map(([id, lbl, fmt, lowBetter]) => {
+    const st = S[H[id]], cur = statusBand(st.mean7, BANDS[id]);
+    const stText = cur ? `<div class="text-xs" style="color:${COL[cur[2]]}">${esc(cur[3])}</div>` : '';
+    return `<div class="min-w-0">
+      <div class="text-xs text-[var(--muted-foreground)] truncate">${term(id, lbl)}</div>
+      <div class="flex flex-wrap items-baseline gap-1 mt-0.5">
+        <span class="text-sm font-semibold tabular-nums">${esc(fmt(st.mean7))}</span>
+        ${deltaChip(st.delta7Pct, lowBetter)}
+      </div>
+      ${stText}
+    </div>`;
+  });
+  document.getElementById('core-kpis').innerHTML = cards.join('') || '<p class="col-span-3 text-xs text-[var(--muted-foreground)]">ยังไม่มีข้อมูล 7 วันล่าสุด</p>';
+})();
+
+// 4. Collapsible Technical Details (HRV, AZM, SpO2, ACWR, Debt, Sparklines)
+(function renderTechDetails() {
+  const techDefs = [
+    ['hrv', 'HRV ตอนหลับ', v => v.toFixed(0) + ' ms', false, 3],
+    ['azm', 'ออกแรง AZM/วัน', v => v.toFixed(0) + ' นาที', false, 4],
+    ['spo2', 'ออกซิเจน SpO₂', v => v.toFixed(1) + '%', false, 5],
+    ['sleep', 'กราฟการนอน 14 วัน', hm, false, 1],
+    ['steps', 'กราฟก้าวเดิน 14 วัน', v => Math.round(v).toLocaleString('th-TH'), false, 2],
+    ['rhr', 'กราฟชีพจรพัก 14 วัน', v => v.toFixed(0) + ' bpm', true, 6],
+  ];
+  const hrvComp = P?.readiness?.latest?.components?.find(x => x.id === 'hrv');
+  const grid = techDefs.filter(([id]) => H[id] && S[H[id]]?.mean7 != null).map(([id, lbl, fmt, lowBetter, ci]) => {
+    const k = H[id], st = S[k];
+    let band = '';
+    if (id === 'azm' && A.goals?.azmLast7 != null) {
+      band = rangeBar(A.goals.azmLast7, BANDS.azm) + `<div class="text-xs text-[var(--muted-foreground)] tabular-nums">7 วันรวม ${Math.round(A.goals.azmLast7)} นาที</div>`;
+    } else if (id === 'hrv' && hrvComp) {
+      const mu = hrvComp.baselineMean, sd = hrvComp.baselineSd || 1, lo = Math.max(0, mu - 3 * sd), hi = mu + 3 * sd;
+      band = rangeBar(st.mean7, [lo, hi, [[lo, mu - sd, 'warn', 'ต่ำกว่าปกติ'], [mu - sd, mu + sd, 'good', 'ช่วงปกติของคุณ'], [mu + sd, hi + 0.01, 'info', 'สูงกว่าปกติ']]]);
+    } else if (id === 'spo2' && BANDS.spo2) {
+      band = rangeBar(st.mean7, BANDS.spo2);
+    }
+    return `<div class="min-w-0">
+      <div class="text-xs text-[var(--muted-foreground)]">${term(id, lbl)}</div>
+      <div class="flex items-baseline gap-1.5"><span class="text-xs font-semibold tabular-nums">${esc(fmt(st.mean7))}</span>${deltaChip(st.delta7Pct, lowBetter)}</div>
+      ${spark(k, `var(--chart-${ci})`)}
+      ${band}
+    </div>`;
+  }).join('');
+
+  const chips = [];
+  const L = P?.trainingLoad, sl = P?.sleep;
+  if (L?.acwr?.ratio != null) chips.push(`${term('acwr', 'ACWR')} <b class="tabular-nums">${L.acwr.ratio.toFixed(2)}</b> (${esc(L.acwr.text)})`);
+  if (L?.currentWeek) chips.push(`วันออกแรง ${L.currentWeek.activeDays}/7 วัน (${esc(L.currentWeek.pattern)})`);
+  if (sl?.debt?.debtMin != null) chips.push(`${term('debt', 'นอนไม่พอสะสม')} <b class="tabular-nums">${hm(sl.debt.debtMin)}</b>`);
+  const strip = chips.length ? `<div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[var(--muted-foreground)] pb-2 border-b border-[var(--card-border)]">${chips.map(c => `<span>${c}</span>`).join('')}</div>` : '';
+  document.getElementById('tech-body').innerHTML = strip + `<div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2.5">${grid}</div>`;
+})();
+</script>
+</body>
+</html>

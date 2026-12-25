@@ -1,0 +1,23 @@
+# CONTEXT.md — Domain Glossary
+
+- **Google Health API v4**: Replacement for the legacy Fitbit Web API (shut down 2026-11-02). Base URL: `https://health.googleapis.com/v4/users/me/dataTypes`.
+- **Fitbit Air**: Fitbit wearable device whose synced data is accessed via Google Health API v4.
+- **Civil Time**: Wall-clock date/time in the user's local timezone (`Asia/Bangkok`, UTC+7 by default), independent of UTC day boundaries. `dailyRollUp` aggregates by civil day.
+- **dailyRollUp**: Server-side aggregation (`POST .../dataPoints:dailyRollUp`) returning one summary point per civil day. Max query window is **14 days** for `heart-rate`, `active-minutes`, `total-calories`, `calories-in-heart-rate-zone` and **90 days** for all other rollup-capable types.
+- **AIP-160 Filter**: Query string filter for `list` endpoints. Data type names use **kebab-case** in URLs (`/dataTypes/body-fat`) and **snake_case** in filters (`body_fat.sample_time.civil_time`). Only `>=`, `<`, and `AND` are supported.
+- **AZM (Active Zone Minutes)**: Minutes spent in fat burn, cardio, or peak heart rate zones (WHO guideline target: ≥150 min/week).
+- **RHR (Resting Heart Rate)**: Daily resting heart rate in bpm (`daily-resting-heart-rate`). Lower generally indicates better recovery/fitness.
+- **HRV (Heart Rate Variability)**: Daily RMSSD in milliseconds (`daily-heart-rate-variability`). Higher generally indicates better autonomic recovery.
+- **SpO₂**: Peripheral blood oxygen saturation percentage during sleep (`daily-oxygen-saturation`, `oxygen-saturation`).
+- **IRN (Irregular Rhythm Notification)**: Passive monitoring alert for potential atrial fibrillation (`irregular-rhythm-notification`).
+- **True Zero vs Missing**: Absent data (e.g., device not worn) is omitted (`null` in JS), never coerced to `0`.
+- **Generative UI**: Antigravity HTML artifacts using the allowlisted gstatic Tailwind CSS script and semantic theme variables (`--background`, `--card`, `--foreground`, `--chart-1..6`), rendered either standalone in the side pane or inline via `<agent-embed>`.
+- **Wear status**: Per-day `full | partial_sleep | no_sleep | no_data`. `no_sleep` = daytime data present but no valid sleep record (watch not worn at night / sync gap) — never a rest day. Sleep < 240 min is a fragment (`partial_sleep`).
+- **Readiness score**: 0–100 from weighted z-scores (HRV 35 %, RHR 30 %, sleep 20 %, skin temp 15 %) vs the prior 30-day personal baseline (≥10 valid days). ≥60 ready, <40 recover.
+- **ACWR**: mean daily AZM over 7 days ÷ mean over 28 days (zones: <0.8 under, 0.8–1.3 optimal, 1.3–1.5 caution, >1.5 danger). Worn days without AZM count as 0.
+- **Social jetlag**: |midpoint of sleep on free nights (Fri/Sat bedtime) − midpoint on work nights|.
+- **Sleep debt (7 nights)**: Σ(target − minutesAsleep) over the last 7 calendar nights that have a valid record (default target 420 min, configurable via `data/goals.json`); unrecorded nights are listed, never counted as 0.
+- **Illness / Strain Signal (`illnessSignal`)**: Multi-signal physiological strain detector combining HRV ↓ (z ≤ −1), RHR ↑ (z ≥ +1), skin temp ↑ (≥ +0.4°C or z ≥ +1.5), and sleep respiratory rate ↑ (z ≥ +1) across recent valid nights (`normal | watch | elevated`; wellness indicator, not a medical diagnosis).
+- **Sleep Regularity**: 14-day standard deviation of bedtime and waketime (`≤30 min` regular, `30–60 min` moderate, `>60 min` irregular).
+- **Today's Action Plan (`todayPlan`)**: Deterministic daily intensity, target AZM range, step goal, and target bedtime derived from readiness, ACWR, sleep debt, illness signal, and `data/goals.json`.
+- **Plain Summary (`plainSummary` / `easySummary`)**: Jargon-free Thai digest layer translating autonomic, sleep, and training-load metrics into everyday language (status headline, 3 health pillars, 3 daily actions, and plain cautions without raw acronyms such as `ACWR`, `RMSSD`, or `z-score`), paired with optional Agent-authored `easySummary` and `easyBullets` for the default **Easy Summary Mode** (`?mode=easy`) and inline chat widget.

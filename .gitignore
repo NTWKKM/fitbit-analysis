@@ -1,0 +1,14 @@
+# Secrets & health data (PHI) — never commit
+.env
+.secrets/
+data/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# macOS
+.DS_Store
